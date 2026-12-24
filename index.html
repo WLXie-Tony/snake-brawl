@@ -4877,8 +4877,9 @@ const ZONE_MIN=1800,ZONE_K=1.15,ZONE_DRIFT=4590;
    17: v28 later final ring in short rounds; 18: v29 Crown Relay and revised combat events;
    19: v30 seeded arena routes, new terrain, Surf Shell, Twin Fins and Tide Bell;
    20: v32 separated food generations and synchronised pickup claims;
-   21: v35 Crown Relay reports the victim's life and Heart saves for direct succession) */
-const NET_VER=21;
+   21: v35 Crown Relay reports the victim's life and Heart saves for direct succession;
+   22: v36 all players convert the same share of food and drop energy into length) */
+const NET_VER=22;
 const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const B64I=new Int16Array(128).fill(-1);for(let i=0;i<64;i++)B64I[B64.charCodeAt(i)]=i;
 /* fixed-width base64 numbers for the compact network strings */
@@ -4886,7 +4887,7 @@ function e64(v,w){v=Math.max(0,Math.round(v));let s='';for(let k=0;k<w;k++){s=B6
 function d64(s,i,w){let v=0;for(let k=0;k<w;k++){const c=s.charCodeAt(i+k),d=c<128?B64I[c]:-1;if(d<0)return NaN;v=v*64+d;}return v;}
 /* BOT_MASS_CAP: a computer snake above this size slowly sheds the excess (BOT_MASS_DECAY per second). BOT_MASS_BUDGET: once all computer
    snakes together weigh more than a normal match ever reaches, the bigger ones shed a little more, so a long endless session stays as light to run as its first minutes */
-const BASE_SPEED=205, BOOST_SPEED=400, TURBO_SPEED=500, BOOST_COST=6, MIN_BOOST=14, OWN_CRUMB_MS=600, OWN_CRUMB_SHARE=0.5, FOOD_MASS=2, GROWTH_RATE=0.75, BOT_MASS_CAP=2000, BOT_MASS_DECAY=0.03, BOT_MASS_BUDGET=50000;
+const BASE_SPEED=205, BOOST_SPEED=400, TURBO_SPEED=500, BOOST_COST=6, MIN_BOOST=14, OWN_CRUMB_MS=600, OWN_CRUMB_SHARE=0.5, FOOD_MASS=2, GROWTH_RATE=0.625, BOT_MASS_CAP=2000, BOT_MASS_DECAY=0.03, BOT_MASS_BUDGET=50000;
 /* control: a zone holds for CONTROL_PERIOD. The next one lies a short run from the last (CONTROL_HOP: 10 to 18 s at cruising
    speed) and shows as a dashed ring for the last CONTROL_PREVIEW of the current one; the first zone is near the middle */
 const CONTROL_PERIOD=45000,CONTROL_RADIUS=300,CONTROL_SCORE=8,CONTROL_PREVIEW=15000,CONTROL_HOP=[2000,3600],CONTROL_FIRST=2200;
@@ -11941,7 +11942,7 @@ paintCloud();
 /* ================= anonymous play statistics =================
    Only sent when the page has an account server, and players can turn it off in the account sheet.
    A random device id (not the account token), a session id, and small events like "match started" or "died to lava". */
-const GAME_VER='35';
+const GAME_VER='36';
 const PLATFORM=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''))?'ios':/Android/.test(navigator.userAgent)?'android':'desktop';
 const STATS=(()=>{let dev=store.get('ssld-dev','');if(typeof dev!=='string'||!/^[a-z0-9]{12,24}$/.test(dev)){dev=(Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10)).replace(/[^a-z0-9]/g,'').slice(0,16).padEnd(12,'0');store.set('ssld-dev',dev);}
   return {dev,sid:(Math.random().toString(36).slice(2,12)+'000000').slice(0,10),q:[],on:CLOUD&&store.get('ssld-stats',true)!==false,perf:null};})();
