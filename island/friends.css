@@ -1,0 +1,242 @@
+/* Friends · sunset beach with a detachable boarding stub */
+#friendsSheet{
+  --edge:clamp(12px,4.2vw,22px);--space:clamp(13px,2.3dvh,20px);
+  background:#091f43ad;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right));
+  padding-block:calc(8px + env(safe-area-inset-top)) calc(15px + env(safe-area-inset-bottom));
+  overscroll-behavior:contain;
+}
+#friendsSheet .friend-ticket{
+  padding:0;position:relative;overflow:hidden;align-self:safe center;gap:0;max-width:460px;
+  grid-template-columns:minmax(0,1fr);background:#fff9e7;box-shadow:0 5px var(--rim),0 11px #0714375c;
+}
+#friendsSheet *{box-sizing:border-box}
+.friend-bay{
+  position:relative;
+  background:#ff9570 url(friends.webp) no-repeat center / 100% 100%;
+  aspect-ratio:2.7;display:flex;flex-direction:column;align-items:start;justify-content:center;gap:10%;
+  border-bottom:3px solid var(--rim);padding:3% 0 0 5%;
+}
+#friendsTitle{font-size:clamp(24px,7.65vw,37px);max-width:46%}
+#friendsTitle:not(:lang(zh)){font-size:clamp(17px,5.5vw,26px);letter-spacing:.01em;line-height:1.1}
+#friendsSheet .crew{
+  display:flex;align-items:center;gap:6px;border-radius:25px;background:var(--rim);color:white;
+  border:1.5px solid #fff4cc;box-shadow:0 2px #452e5c55;
+  padding:2px 11px 3px 6px;font:950 clamp(12px,3.56vw,16px)/1.08 var(--f-body)
+}
+.crew .pic{width:1.5em;height:1.5em}
+#friendLimit{font-weight:950}
+.host-desk{
+  display:grid;align-content:center;gap:var(--space);grid-template-columns:minmax(0,1fr);
+  padding:var(--space) var(--edge) calc(var(--space) + 5px);
+  background:linear-gradient(#fff8dc,#fffdf6);min-width:0;
+}
+.room-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.8vw,14px)}
+.room-choices button{
+  display:grid;position:relative;grid-template-columns:31% minmax(0,1fr) 7px;align-items:center;
+  gap:6px;text-align:left;min-width:0;padding:6px 10px 8px 6px;
+  min-height:clamp(63px,8.6dvh,80px);border:2px solid var(--rim);border-radius:17px;color:var(--rim);
+  cursor:pointer;font-family:var(--f-body);background:linear-gradient(#fff,#ffe8cf);
+  box-shadow:inset 0 2px white,inset 0 -4px #ffb879,0 3px var(--rim);
+}
+.room-choices button:after{
+  content:"";display:block;width:7px;height:7px;border-top:3px solid currentColor;
+  border-right:3px solid currentColor;transform:rotate(45deg);justify-self:end;border-radius:2px;
+}
+.room-choices button:active,#friendsSheet .durctl button:active,#friendsSheet #btnJoin:active{transform:translateY(2px)}
+.room-choices .pic{width:100%;height:auto;aspect-ratio:1;filter:drop-shadow(0 2px #ac4a3055)}
+.room-choices #mapRow2{
+  width:100%;background:linear-gradient(white,#d7f7ff);
+  box-shadow:inset 0 2px white,inset 0 -4px #71cae4,0 3px var(--rim)
+}
+.bay-map{
+  display:block;aspect-ratio:1;position:relative;
+  border:1.8px solid var(--rim);border-radius:12px;overflow:hidden;
+  background:#0099df url(archipelago.webp) no-repeat center / auto 100%;
+}
+.bay-map canvas{position:absolute;width:100%;height:100%;object-fit:cover}
+#mapRow2.random canvas{visibility:hidden}
+#mapRow2.random .bay-map:after{
+  content:"?";position:absolute;right:3px;bottom:-1px;font:400 24px/1 var(--f-display);
+  color:white;-webkit-text-stroke:4px var(--rim);paint-order:stroke fill;
+}
+#friendsSheet .mr-t{display:grid;align-content:center;gap:3px;min-width:0}
+#friendsSheet .mr-t small{color:#634734;font:900 clamp(11px,3.12vw,14px)/1.1 var(--f-body);letter-spacing:.02em}
+#friendsSheet #mapRow2 small{color:#296180}
+#friendsSheet .mr-t b{
+  font:950 clamp(14px,4.08vw,19px)/1.11 var(--f-body);min-width:0;text-wrap:balance;
+  overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;
+}
+.room-clock{
+  display:grid;position:relative;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto;gap:7px;padding-top:3px;
+}
+#durLbl{display:flex;align-items:center;gap:6px;font:950 16px/1.12 var(--f-body);min-height:29px;max-width:72%}
+#durLbl .pic{width:23px;height:23px;transform:rotate(-10deg)}
+#durs{display:block;min-height:0;padding:0;border:none;background:none}
+#durs .durinf{
+  position:absolute;right:0;top:0;display:inline-flex;align-items:center;gap:5px;padding:0;
+  font:900 clamp(12px,3.4vw,15px)/1 var(--f-body);border:none;background:none;color:#52627d;
+}
+#durs .durinf:after{
+  content:"";width:39px;height:23px;border:2px solid #344665;border-radius:18px;
+  background:radial-gradient(circle at 10px center,white 0 6px,#344665 6.8px 8px,transparent 8.6px),#aebfd1;
+  box-shadow:inset 0 2px #13205225;transition:background-color .16s
+}
+#durs .durinf[aria-checked=true]{color:#036b61}
+#durs .durinf[aria-checked=true]:after{background:radial-gradient(circle at 25px center,white 0 6px,#123953 6.8px 8px,transparent 8.6px),#15d6ad}
+#durs .durctl{grid-template-columns:36px minmax(0,1fr) 36px auto;gap:9px;padding:2px 0 3px}
+#durs .durctl button{
+  width:36px;height:36px;border:2px solid var(--rim);border-radius:13px;background:linear-gradient(#fff,#caeeff);
+  box-shadow:inset 0 -3px #85cfef,0 2px var(--rim)
+}
+#durs .durctl svg{width:21px;height:21px}
+#durs .durctl input{
+  --slider:linear-gradient(to right,#22d7c6,#25bbef var(--fill-time),#c7dced var(--fill-time),#c7dced);
+  display:block;height:35px;background:none;appearance:none;-webkit-appearance:none;margin:0;
+}
+#durs input::-webkit-slider-runnable-track{background:var(--slider);height:12px;border:2px solid var(--ink);border-radius:12px;box-shadow:inset 0 2px #1e367322}
+#durs input::-webkit-slider-thumb{
+  -webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border:2px solid var(--rim);
+  border-radius:50%;background:var(--mango);box-shadow:0 2px var(--rim),inset 0 3px #fff8aa,inset 0 -3px #f69116;
+}
+#durs input::-moz-range-track{background:var(--slider);height:9px;border:2px solid var(--rim);border-radius:12px}
+#durs input::-moz-range-thumb{width:21px;height:21px;border:2px solid var(--rim);border-radius:50%;background:var(--mango);box-shadow:0 2px var(--rim)}
+#durs .durctl b,#durs .durfix{
+  min-width:4.1em;text-align:center;color:#16476b;font:900 clamp(14px,4.1vw,18px)/1.15 var(--f-display);
+  border-radius:10px;padding:7px 6px;background:#daf3fd;border:1px solid #aad8e8;
+}
+#durs .durfix{display:block}
+#friendsSheet .btn{
+  display:flex;justify-content:center;align-items:center;gap:9px;min-height:50px;height:auto;padding:6px 12px 9px;
+  border-radius:17px;font-size:clamp(19px,5vw,23px);line-height:1.12;font-weight:950;
+}
+#friendsSheet #btnHost{min-height:clamp(50px,6.7dvh,60px)}
+#btnHost .pic{width:1.45em;height:1.45em}
+.room-boarding{
+  position:relative;padding:calc(var(--space) - 2px) var(--edge) calc(var(--space) + 7px);min-width:0;
+  display:grid;gap:12px;border-top:2px dashed #6485a0;background:linear-gradient(165deg,#eafcff,#c5ebff);
+  box-shadow:inset 0 -5px #8cd0ee
+}
+.room-boarding:before,.room-boarding:after{
+  content:"";width:18px;height:18px;position:absolute;left:-13px;top:-12px;border-radius:50%;
+  background:#132749;border:2px solid var(--rim)
+}
+.room-boarding:after{right:-13px;left:auto}
+#friendsSheet .rooms-h{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#joinLbl{font:950 clamp(15px,4.25vw,18px)/1.16 var(--f-body)}
+#net{gap:6px;font:900 12px/1.1 var(--f-body);color:#405b78}
+#net em{font-style:normal}
+#net i{height:10px;width:10px;border:1.5px solid currentColor}
+#net[data-s=ok]{color:#007361}
+#net[data-s=ok] i{box-shadow:none;background:#1ee299}
+#joinForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(28%,auto);gap:12px}
+.digits{position:relative;min-width:0}
+#joinCode{
+  position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;border-radius:12px;
+  cursor:text;margin:0;padding:0;opacity:0;font-size:20px;caret-color:transparent;
+}
+.digit-paint{height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;pointer-events:none}
+.digit-paint b{
+  display:grid;place-items:center;font:400 clamp(23px,6.9vw,32px)/1 var(--f-display);min-width:0;
+  background:#fffef7;border:2px solid #2c5071;border-radius:12px;box-shadow:inset 0 4px #e1ebf2,0 2px #74b3d3;
+}
+.digit-paint b:empty:before{content:"";width:36%;height:4px;border-radius:10px;background:#99b5ca}
+.digit-paint b.cursor{border-color:#0a7eaf;background:#ecffff;box-shadow:inset 0 0 0 2px #42ddff,0 2px #2183b1}
+#joinCode[aria-invalid=true]+.digit-paint b:empty{border-color:#ce3453;background:#fff4ed}
+#friendsSheet #btnJoin{
+  color:#fff;background:linear-gradient(#45d7ff,#0799ef 62%,#0978d6);border:2px solid var(--rim);
+  box-shadow:inset 0 3px #bdf9ff,inset 0 -4px #1555bc,0 3px var(--rim);
+  text-shadow:0 2px #10447f;-webkit-text-stroke:.13em #133a72;paint-order:stroke fill;
+}
+#friendsSheet #sheetMsg,#friendsSheet #netHelp{
+  font:850 14px/1.4 var(--f-body);color:#a21b38;background:#ffefec;border:1.5px solid #e79088;
+  border-radius:10px;margin:0;padding:6px 9px;text-align:center;overflow-wrap:anywhere
+}
+#modeSheet.for-friends,#mapSheet{z-index:7}
+#modeSheet.for-friends #durRow:has(.durctl[hidden]){display:none}
+#friendsSheet[inert] .friend-ticket{visibility:hidden}
+
+@media(max-width:360px),(max-height:615px){
+  #friendsSheet{--edge:12px;--space:13px}
+  #friendsSheet .room-choices{gap:8px}
+  #friendsSheet .room-choices button{min-height:58px;padding:5px 7px 7px 5px;gap:4px;grid-template-columns:29% minmax(0,1fr) 6px}
+  #friendsSheet .room-choices button:after{width:5px;height:5px;border-width:2.5px}
+  #friendsSheet .mr-t small{font-size:11px}
+  #friendsSheet .mr-t b{font-size:13px}
+  #friendsSheet .room-clock{gap:4px}
+  #friendsSheet .btn{min-height:44px;font-size:17px;border-radius:14px;gap:6px}
+  #friendsSheet .room-boarding{gap:8px}
+  #joinForm{gap:9px}
+  #joinLbl{font-size:14px}
+  #net{font-size:11px}
+  #durs .durctl b{font-size:14px}
+  #durLbl{font-size:14px;max-width:65%}
+  #durs .durinf{font-size:12px}
+}
+@media(min-width:535px) and (max-height:520px){
+  #friendsSheet{--edge:clamp(11px,2vw,20px);--space:clamp(10px,3.5dvh,19px)}
+  #friendsSheet .friend-ticket{
+    max-width:880px;grid-template-columns:minmax(0,45%) minmax(0,55%);
+    grid-template-rows:auto minmax(108px,1fr);min-height:min(79dvh,320px);
+  }
+  #friendsSheet .friend-bay{grid-area:1/1;aspect-ratio:2.46;background-size:100% 100%;gap:9px;padding:10px 0 0 4%}
+  .friend-bay .port-close{width:29px;height:29px;top:6px;right:6px}
+  #friendsTitle{font-size:clamp(19px,3.65vw,31px);max-width:46%}
+  #friendsTitle:not(:lang(zh)){font-size:clamp(16px,3.2vw,24px)}
+  #friendsSheet .crew{font-size:clamp(10px,1.7vw,14px);padding-inline:5px;gap:3px}
+  #friendsSheet .host-desk{grid-area:1/2/3/3;border-left:2px solid var(--rim);gap:clamp(14px,5.5dvh,30px)}
+  #friendsSheet .room-boarding{grid-area:2/1;padding-block:10px 16px;gap:9px;align-content:center}
+  .room-boarding:before,.room-boarding:after{display:none}
+  .digit-paint{gap:4px}
+  .digit-paint b{border-radius:9px;font-size:22px}
+  #friendsSheet #btnJoin{padding-inline:8px}
+  #friendsSheet .rooms-h{row-gap:3px}
+  #friendsSheet #sheetMsg,#friendsSheet #netHelp{font-size:12px;padding:3px 6px}
+  #friendsSheet .room-choices button{min-height:clamp(61px,19dvh,83px)}
+  #friendsSheet .mr-t b{font-size:clamp(13px,2vw,18px)}
+  #friendsSheet .mr-t small{font-size:clamp(10px,1.6vw,14px)}
+  #friendsSheet .room-clock{gap:8px}
+  #friendsSheet #btnHost{min-height:clamp(47px,14dvh,60px)}
+}
+@media(min-width:535px) and (max-width:700px) and (max-height:520px){
+  #friendsSheet .friend-ticket{grid-template-columns:minmax(0,46%) minmax(0,54%)}
+  #friendsSheet #joinLbl{font-size:13px}
+  #friendsSheet #net{font-size:10px}
+  #friendsSheet .room-boarding{padding-left:9px;padding-right:9px}
+  #friendsSheet #joinForm{gap:7px}
+  #friendsSheet #btnJoin{font-size:15px}
+  #friendsSheet .host-desk{padding-inline:9px}
+}
+/* The host's large invite disappears when a friend arrives. Keep the room code and share action in reach. */
+#hud #roomInvite{display:none}
+#hud.friend-game #hRoom{display:block;flex:none;font:400 16px/1 var(--f-display);letter-spacing:.025em;overflow:visible}
+#hud.friend-game #roomInvite{
+  display:grid;place-items:center;width:33px;height:32px;min-width:32px;
+  background:var(--mango);border:2px solid var(--rim);padding:0;
+}
+#hud #roomInvite .pic{width:21px;height:21px}
+#hud.friend-game #hCode:not([hidden])~.chip #roomInvite{display:none}
+#hud.friend-game .codebar{
+  background:linear-gradient(#fffbea,#ffefbc);color:var(--rim);border:2px solid var(--rim);border-radius:16px;
+  box-shadow:inset 0 -4px #ffcc6c,0 3px var(--rim);padding:7px 10px 10px;font-weight:900
+}
+#hud.friend-game .codebar b{font-size:28px;color:#1d4b83}
+#hud.friend-game .codebar .invite{
+  background:var(--mango);color:var(--ink);border:2px solid var(--rim);font-weight:950;
+  box-shadow:0 2px var(--rim);min-height:33px
+}
+@media(max-width:490px),(max-width:660px) and (max-height:560px){
+  #hud.friend-game .chip{
+    display:grid;grid-template-columns:1fr auto;padding:4px 6px;
+    box-sizing:border-box;gap:3px;border-radius:17px;max-width:none;justify-items:center;
+  }
+  #hud.friend-game #hRoom{padding-inline:2px;font-size:15px}
+  #hud.friend-game #hCode:not([hidden])~.chip #hRoom{grid-column:1/-1;padding:4px}
+  #hud.friend-game .chip #btnSound{justify-self:start;margin-left:2px}
+  #hud.friend-game .chip #btnExit{grid-column:2;justify-self:end}
+  #hud.friend-game .chip:has(#roomInvite) #hRoom{grid-area:1/1/2/3;justify-self:start;padding-right:35px}
+  #hud.friend-game .chip #roomInvite{grid-area:1/2;justify-self:end}
+  #hud.friend-game #hCode:not([hidden])~.chip #hRoom{padding-right:4px}
+}
+

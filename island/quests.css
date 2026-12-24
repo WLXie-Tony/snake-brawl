@@ -1,0 +1,175 @@
+/* Daily treasure hunt. Keep the illustration at its original 3:1 scale. */
+#missionSheet {
+  --q-gap:clamp(9px,2.9vw,16px);
+  --q-icon:clamp(42px,13vw,62px);
+  --q-label:clamp(14px,4.1vw,19px);
+  --q-edge:#164367;
+  --q-prize:clamp(76px,21.65vw,100px);
+  padding-inline:max(9px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-right));
+  padding-block:calc(9px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-bottom));
+  overscroll-behavior:contain;
+}
+#missionSheet .card {
+  overflow:hidden;align-self:safe center;max-width:500px;gap:0;padding:0;
+  grid-template-columns:minmax(0,1fr);
+  background:linear-gradient(#3bded2,#bdf9e6 45%,#62e1d3);
+  box-shadow:inset 0 -5px #17b4b6,0 5px var(--rim),0 12px #12254b42;
+}
+#missionSheet .quest-hero {
+  position:relative;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;
+  box-sizing:border-box;gap:clamp(9px,3vw,16px);padding:10px 5%;aspect-ratio:3;
+  background:#28d9d9 url(quest.webp) center / cover no-repeat;
+  border-bottom:3px solid var(--rim);
+}
+#missionSheet .port-title {
+  margin:0;font-family:var(--f-display);font-size:clamp(22px,6.85vw,34px);
+  line-height:1.08;font-weight:950;transform:rotate(-3deg);
+}
+:lang(zh) #missionSheet .port-title,:lang(ko) #missionSheet .port-title {font-size:clamp(30px,9vw,46px);letter-spacing:.03em}
+:lang(ja) #missionSheet .port-title {font-size:clamp(17px,5.2vw,26px)}
+#missionSheet .quest-clock {
+  display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 3px;
+  color:white;background:#114667;border:1.5px solid #153156;box-shadow:0 1px 0 #cfffff;
+  border-radius:25px;font:900 clamp(11px,3.2vw,15px)/1.2 var(--f-body);
+  font-variant-numeric:tabular-nums;
+}
+#missionSheet .quest-clock .pic {width:1.55em;height:1.55em}
+#missionSheet #mList {padding:var(--q-gap);gap:var(--q-gap);grid-template-columns:minmax(0,1fr)}
+#missionSheet :is(.mi,#mBonus) {
+  display:grid;grid-template-columns:var(--q-icon) minmax(0,1fr) var(--q-prize);
+  position:relative;box-sizing:border-box;align-items:center;
+  gap:clamp(7px,2.5vw,13px);padding:clamp(8px,2.8vw,15px);min-height:clamp(79px,23vw,110px);
+  border-radius:18px;opacity:1;
+}
+#missionSheet .mi {
+  background:#fffef5;border:2px solid var(--q-edge);
+  box-shadow:inset 0 -4px #ede8d0,inset 0 3px white,0 3px #167a8a;
+}
+#missionSheet .mi.ready {background:#fff8cf;box-shadow:inset 0 0 0 3px #ffd34b,inset 0 -6px #ffb539,0 3px #167a8a}
+#missionSheet .mi.got {background:#edfff3;box-shadow:inset 0 -4px #b3eed9,0 3px #167a8a}
+#missionSheet .mic {
+  position:relative;width:var(--q-icon);height:var(--q-icon);border-radius:50%;box-sizing:border-box;
+  background:linear-gradient(160deg,#d6fffa,#5ce5dd);border:2px solid #187791;box-shadow:inset 0 3px #ffffffd9,0 2px #92d8d7;
+}
+#missionSheet .mi:nth-child(2) .mic {background:linear-gradient(#fff6bd,#ffb844);border-color:#c4821c;box-shadow:inset 0 3px #fffdea,0 2px #eac383}
+#missionSheet .mi:nth-child(3) .mic {background:linear-gradient(#e6ecff,#9db5ff);border-color:#605bbe;box-shadow:inset 0 3px #fffc,0 2px #bcb6ef}
+#missionSheet .mic .pic {width:90%;height:90%;filter:drop-shadow(0 1px 0 #fff)}
+#missionSheet .mt {display:grid;align-content:center;gap:7px;min-width:0}
+#missionSheet .mt b {color:var(--rim);font:1000 var(--q-label)/1.22 var(--f-body);overflow-wrap:anywhere;text-wrap:pretty}
+#missionSheet .mi .mp {
+  display:grid;grid-template-columns:auto;place-items:center;isolation:isolate;position:relative;
+  background:#2c5073;box-shadow:inset 0 2px #173251,0 1px #fff;height:clamp(17px,5vw,21px);
+  border:2px solid var(--rim);border-radius:20px;overflow:hidden;
+}
+#missionSheet .mp i {
+  position:absolute;inset:0 auto 0 0;border-radius:10px;z-index:-1;
+  background:repeating-linear-gradient(118deg,#ffffff28 0 6px,transparent 6px 13px),linear-gradient(#a8ff61,#10db86 60%,#0fa785);
+  box-shadow:inset 0 2px #edff8fcc;
+}
+#missionSheet .mp small {
+  font:900 clamp(13px,3.85vw,17px)/1 var(--f-display);color:white;letter-spacing:.035em;
+  -webkit-text-stroke:2.5px var(--rim);paint-order:stroke fill;
+}
+#missionSheet .mr {display:grid;justify-items:center;align-content:center;min-width:0}
+#missionSheet .rw {display:flex;align-items:center;gap:8px;color:var(--rim);font:900 clamp(14px,4.2vw,18px)/1 var(--f-display)}
+#missionSheet .rw span {display:flex;align-items:center;gap:3px;white-space:nowrap}
+#missionSheet .rw .pic {width:1.4em;height:1.4em}
+#missionSheet .rw .quest-xp {font-size:.89em;color:#6050b0}
+#missionSheet .quest-xp .pic {filter:hue-rotate(207deg)}
+#missionSheet .mi .mr .rw {
+  flex-direction:column;gap:3px;align-items:flex-start;width:100%;box-sizing:border-box;
+  border-left:2px dashed #d2dedf;padding-left:clamp(6px,2.2vw,15px)
+}
+#missionSheet .mr .btn {
+  width:100%;height:auto;min-height:43px;font-size:clamp(14px,4.2vw,18px);
+  line-height:1.08;padding:5px 2px 7px;border-radius:14px;overflow-wrap:anywhere;
+}
+#missionSheet .mr .btn:active {box-shadow:inset 0 3px #ffed9a,0 1px var(--rim)}
+#missionSheet .mr .tag {
+  display:grid;justify-items:center;gap:3px;color:#066a5a;text-align:center;
+  font:1000 clamp(12px,3.45vw,15px)/1.2 var(--f-body);
+}
+#missionSheet .tag .pic {width:30px;height:30px}
+#missionSheet #mBonus {
+  margin:0 var(--q-gap) calc(var(--q-gap) + 5px);
+  grid-template-columns:calc(var(--q-icon) * 1.15) minmax(0,1fr) var(--q-prize);
+  border:2px solid var(--rim);box-shadow:inset 0 3px #fff8bd,inset 0 -5px #ef9619,0 3px var(--rim);
+  background:radial-gradient(circle at 15% 50%,#fffde1,transparent 30%),
+    repeating-conic-gradient(from 0deg at 15% 50%,#fffbba44 0deg 11deg,transparent 11deg 22deg),
+    linear-gradient(150deg,#ffe06c,#ffca3b 60%,#ffb51a);
+}
+#missionSheet #mBonus .mt {gap:3px}
+#missionSheet #mBonus b {font-size:calc(var(--q-label) * 1.07)}
+#missionSheet #mBonus small {font:900 clamp(11px,3.2vw,14px)/1.2 var(--f-body);color:#73430e;text-wrap:balance}
+:lang(ko) #missionSheet .mt {word-break:keep-all;overflow-wrap:anywhere}
+#missionSheet #mBonus .quest-xp {color:#462e89}
+#missionSheet #mBonus .btn {
+  background:linear-gradient(#baff60,#43ef82 60%,#02da96);
+  box-shadow:inset 0 2px #e5ff95,inset 0 -4px #01b483,0 3px var(--rim);
+}
+#missionSheet #mBonus .btn:active {box-shadow:0 1px var(--rim)}
+#missionSheet #mBonus .tag {color:#164646}
+#missionSheet .quest-chest .pic {width:100%;height:auto;filter:var(--sticker)}
+#missionSheet .quest-ring {
+  display:grid;place-items:center;isolation:isolate;position:relative;
+  width:var(--q-icon);aspect-ratio:1;border-radius:50%;border:2px solid var(--rim);
+  box-shadow:0 2px #cb6909;color:var(--rim);font:900 calc(var(--q-label) * 1.12)/1 var(--f-display);
+  background:repeating-conic-gradient(var(--rim) -3deg 3deg,transparent 3deg 117deg),
+    conic-gradient(#20e59c calc(var(--claims) * 120deg),#db8234 0);
+}
+#missionSheet .quest-ring::before {content:'';position:absolute;inset:10%;z-index:-1;border-radius:50%;background:#fff8d8;border:2px solid var(--rim)}
+#missionSheet #mRew {
+  min-width:0;margin:0 var(--q-gap) calc(var(--q-gap) + 4px);background:#fffef6;
+  border:2px solid var(--q-edge);gap:5px;box-shadow:0 2px #157886;
+}
+#missionSheet .rew .xpbar {background:#275474}
+#missionSheet .rew .linkbtn {font-weight:900;color:#085c91;min-height:38px}
+@media (prefers-reduced-motion:no-preference){
+  #missionSheet .quest-paid :is(.tag,.quest-chest) {animation:quest-stamp .46s cubic-bezier(.42,0,.31,1.3)}
+  #missionSheet #mBonus.ready .quest-chest {animation:quest-jump .65s ease-in-out 2}
+  @keyframes quest-stamp {0%{opacity:0;transform:rotate(-20deg) scale(1.7)}65%{opacity:1;transform:rotate(6deg) scale(.9)}}
+  @keyframes quest-jump {45%{transform:translateY(-7px) rotate(9deg)}75%{transform:rotate(-7deg)}}
+}
+@media (max-width:359px){
+  #missionSheet {--q-gap:8px;--q-icon:38px;--q-prize:68px}
+  #missionSheet .mi .mr .rw {padding-left:5px}
+  #missionSheet :is(.mi,#mBonus) {gap:6px;padding:8px 7px 10px;min-height:76px}
+  #missionSheet .rw {gap:5px;font-size:13px}
+  #missionSheet .rw span {gap:1px}
+  #missionSheet .mt {gap:5px}
+  #missionSheet .mr .btn {font-size:13px}
+  #missionSheet .mr .tag {font-size:11px}
+}
+/* Phone landscape puts the chest below the picture, with the tasks alongside. */
+@media (min-width:520px) and (max-height:580px) and (orientation:landscape) {
+  #missionSheet {
+    --q-gap:clamp(7px,1.4vw,13px);--q-icon:clamp(34px,6vw,53px);--q-prize:clamp(68px,11vw,94px);
+    --q-label:clamp(13px,2.15vw,18px);
+  }
+  #missionSheet .card {max-width:880px;grid-template-columns:minmax(0,41fr) minmax(0,59fr);grid-template-rows:auto 1fr auto}
+  #missionSheet .quest-hero {aspect-ratio:2.4;background-position:77% center;border-radius:0 0 16px 0;border-right:3px solid var(--rim);gap:6px}
+  #missionSheet .quest-hero .port-title {font-size:clamp(15px,2.6vw,23px)}
+  :lang(zh) #missionSheet .quest-hero .port-title,:lang(ko) #missionSheet .quest-hero .port-title {font-size:clamp(21px,3.8vw,34px)}
+  :lang(ja) #missionSheet .quest-hero .port-title {font-size:clamp(11px,2.05vw,19px)}
+  #missionSheet .quest-clock {font-size:clamp(9px,1.65vw,13px);padding:1px 5px 1px 1px;gap:2px}
+  #missionSheet .port-close {top:5px;right:5px;width:31px;height:31px}
+  #missionSheet #mList {grid-column:2;grid-row:1 / span 2;grid-template-rows:repeat(3,1fr);padding-left:0;padding-bottom:calc(var(--q-gap) + 5px)}
+  #missionSheet :is(.mi,#mBonus) {min-height:clamp(72px,12vw,110px);gap:clamp(5px,1.1vw,11px);padding:clamp(6px,1.4vw,12px)}
+  #missionSheet .mr .btn {font-size:clamp(13px,2.25vw,17px)}
+  #missionSheet .mr .tag {font-size:clamp(11px,1.85vw,15px)}
+  #missionSheet .mt {gap:5px}
+  #missionSheet .mi .mp {height:clamp(15px,2.9vw,21px)}
+  #missionSheet .mp small {font-size:clamp(12px,2vw,16px)}
+  #missionSheet .rw {font-size:clamp(13px,2.2vw,18px);gap:4px}
+  #missionSheet .rw span {gap:2px}
+  #missionSheet .mi .mr .rw {padding-left:5px}
+  #missionSheet #mBonus {
+    margin-top:var(--q-gap);grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto auto;align-content:center;
+    background-position:center;
+  }
+  #missionSheet #mBonus .mt {grid-row:2;grid-column:1 / -1;text-align:center;justify-items:center}
+  #missionSheet #mBonus small {font-size:clamp(11px,1.7vw,14px)}
+  #missionSheet #mBonus .quest-chest .pic {width:calc(var(--q-icon) * 1.35);margin:auto}
+  #missionSheet #mRew {grid-column:1 / -1}
+}
