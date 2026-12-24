@@ -459,7 +459,7 @@ a.linkbtn{text-decoration:none}
 .tutpulse{animation:tutp 1s ease-in-out infinite}
 /* how a mode works, the first time it is played: over a light veil, the match running behind it */
 .miwrap{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:rgba(14,22,40,.34);pointer-events:auto;text-shadow:none}
-.modeintro{width:min(100%,340px);box-sizing:border-box;padding:16px 18px 16px;border-radius:20px;background:var(--panel);border:1px solid var(--line-strong);
+.modeintro{width:min(100%,340px);max-height:calc(100dvh - 32px);overflow-y:auto;box-sizing:border-box;padding:16px 18px 16px;border-radius:20px;background:var(--panel);border:1px solid var(--line-strong);
   box-shadow:0 16px 40px rgba(20,30,60,.3);text-align:center;color:var(--ink);animation:miIn .3s ease-out}
 @keyframes miIn{from{opacity:0;transform:translateY(-10px) scale(.96)}}
 .mi-h{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px}
@@ -1056,7 +1056,7 @@ en:{
   roomOf:"{n}'s room",roomLine:'Room {c} · {m} · {d} · {n} in',durMin:'{m}-min rounds',durNone:'No limit',online:'Online: {list}',listSep:', ',
   stSolo:' (in a brawl)',stOldVer:' (different version, refresh to play together)',stGuest:' (in a game)',random:'Random',randomTip:'A random map each round',
   gTools:'Tools · take effect on pickup',gWeapons:'Weapons · go into your weapon slot, tap “Weapon” to fire',gMaps:'Maps',gHow:'Controls',
-  how1:'<b>Drag anywhere</b> on the screen and your snake turns the way you drag',how2:'Hold <b>Boost</b>: costs 6 length/s and the same score in timed matches',
+  how1:'<b>Drag anywhere</b> on the screen and your snake turns the way you drag',how2:'Hold <b>Boost</b> to spend 6 length per second. Some timed modes also cost 6 points per second.',
   how3:'After grabbing a weapon, tap <b>Weapon</b> to fire. Arrows and freeze shots fly where your head points',
   how4:"If your head hits another snake's body you die and turn into energy orbs",how5:'Tap the <b>emote</b> button at the bottom left to taunt your rivals',
   how6:'On a computer: steer with the mouse, left click or Space to boost, right click or F to fire, 1 to 8 for emotes',
@@ -1110,9 +1110,9 @@ en:{
   buyPending:'Payment is still processing. It shows up in your locker once it clears.',alreadyOwned:'You already own this',
   buyNote:'Secure payment by Stripe',buySaveHint:'Tip: make a transfer code under Account so a new phone or cleared browser never loses your purchases.',
   netErr:'Can\'t reach the server. Try again in a moment.',
-  how7:'Timed matches are ranked by <b>score</b>: eating scores points, taking a snake out steals 40% of its points, and dying loses 40% of yours',
+  how7:'In timed Classic matches, eating adds to your <b>score</b>. Defeat a rival to take 40% of their points. Die and lose 40% of yours. In Crown Relay, only wearing the crown scores points. Food adds length.',
   how8:'Computer snakes with <b>red names</b> are hunters. They chase you, cut you off and fire weapons, so give them room',
-  how9:'In timed matches the arena <b>closes in</b> near the end. Stay inside the red ring on the minimap. The leader wears a <b>crown</b>: take them out for bonus points',
+  how9:'When the arena shrinks, stay inside the red ring on the minimap. Timed Classic rewards taking out the leader. In <b>Crown Relay</b>, the crown starts on the ground at a random spot. Reach it first or kill the wearer to take it. If the wearer dies hitting a wall, disconnects or revives with a Heart, the crown reappears at a random spot for anyone to claim.',
   clone:"{n}'s clone",playerPrefix:'Player',
   /* locker and progression */
   lockerTitle:'Locker',done:'Done',tabSkins:'Skins',tabAccessories:'Extras',tabKfx:'Kill FX',tabDuo:'Duo',tabEmo:'Emotes',collected:'Collected {a}/{b}',
@@ -1182,7 +1182,7 @@ zh:{
   roomOf:'{n} 的房间',roomLine:'房间 {c} · {m} · {d} · {n} 人',durMin:'{m} 分钟局',durNone:'不限时',online:'在线：{list}',listSep:'、',
   stSolo:'（乱斗中）',stOldVer:'（版本不同，刷新后才能一起玩）',stGuest:'（游戏中）',random:'随机',randomTip:'每局随机挑一张地图',
   gTools:'工具道具 · 捡到立刻生效',gWeapons:'攻击道具 · 存进武器槽，点「武器」按钮发射',gMaps:'地图',gHow:'操作',
-  how1:'手指按住屏幕<b>任意位置拖动</b>，蛇朝拖动方向转弯',how2:'普通<b>加速</b>每秒消耗 6 长度，计时局同时扣除等量积分',
+  how1:'手指按住屏幕<b>任意位置拖动</b>，蛇朝拖动方向转弯',how2:'普通<b>加速</b>每秒消耗 6 长度。部分计时模式还会扣除等量积分。',
   how3:'捡到攻击道具后点<b>武器</b>按钮发射，弓箭和冰冻弹朝蛇头方向飞',
   how4:'蛇头撞上别的蛇的身体就会死，死后全身变成能量球',how5:'点左下角的<b>表情</b>按钮，给对手发表情',
   how6:'电脑上：鼠标控制方向，左键或空格加速，右键或 F 键发射，数字 1 到 8 发表情',
@@ -1236,9 +1236,9 @@ zh:{
   buyPending:'付款还在处理中，到账后会自动出现在衣柜里。',alreadyOwned:'你已经拥有这件了',
   buyNote:'由 Stripe 安全付款',buySaveHint:'小提示：在「账号」里生成转移码保存好，换手机或清缓存也不会丢失购买。',
   netErr:'连不上服务器，请稍后再试。',
-  how7:'计时赛按<b>得分</b>排名：吃能量球得分，击败一条蛇能抢走它 40% 的分，自己死掉会丢 40%',
+  how7:'经典限时局按<b>得分</b>排名。吃能量球得分，击败对手能抢走对方 40% 的分，死亡则损失 40%。夺冠接力只靠持冠得分，吃球只增长度。',
   how8:'<b>红色名字</b>的电脑蛇是猎手，会追你、抄你前路、放武器，离它们远一点',
-  how9:'限时局快结束时场地会<b>缩小</b>，留在小地图的红圈里面。第一名头上有<b>王冠</b>，干掉他有额外加分',
+  how9:'缩圈时请留在小地图的红圈内。经典限时局中，击败戴冠的榜首有额外加分。<b>夺冠接力</b>开局王冠随机出现在地面，先到先得。只有击杀持冠者才能直接夺冠。持冠者撞墙身亡、掉线或用爱心复活，王冠都会在地面随机重刷。',
   clone:'{n}的分身',playerPrefix:'玩家',
   lockerTitle:'衣柜',done:'好了',tabSkins:'皮肤',tabAccessories:'配饰',tabKfx:'特效',tabDuo:'双人',tabEmo:'表情',collected:'已收集 {a}/{b}',
   accessoryDesc:'每次佩戴一件，可搭配任意皮肤；只改变外观。',aRemove:'卸下配饰',
@@ -1816,7 +1816,7 @@ es:{
   "gMaps":"Mapas",
   "gHow":"Controles",
   "how1":"<b>Arrastra en cualquier parte</b> de la pantalla y tu serpiente girará hacia donde arrastres",
-  "how2":"Mantén <b>Turbo</b>: cuesta 6 de longitud por segundo y los mismos puntos en las partidas cronometradas",
+  "how2":"Mantén <b>Turbo</b> para gastar 6 de longitud por segundo. En algunos modos con tiempo también gastas 6 puntos por segundo.",
   "how3":"Tras recoger un arma, toca <b>Arma</b> para disparar. Las flechas y los disparos helados van hacia donde apunta tu cabeza",
   "how4":"Si tu cabeza choca con el cuerpo de otra serpiente, mueres y te conviertes en orbes de energía",
   "how5":"Toca el botón de <b>emojis</b> abajo a la izquierda para provocar a tus rivales",
@@ -1948,9 +1948,9 @@ es:{
   "buyNote":"Pago seguro con Stripe",
   "buySaveHint":"Consejo: crea un código de transferencia en Cuenta para no perder tus compras si cambias de teléfono o borras los datos del navegador.",
   "netErr":"No se puede conectar con el servidor. Inténtalo de nuevo en un momento.",
-  "how7":"Las partidas cronometradas se clasifican por <b>puntos</b>: comer suma puntos, al eliminar a una serpiente le robas el 40 % de los suyos y al morir pierdes el 40 % de los tuyos",
+  "how7":"En Clásico con tiempo, comer suma <b>puntos</b>. Eliminar a un rival te da el 40 % de sus puntos y morir te quita el 40 % de los tuyos. En Relevo real solo puntúas con la corona. Comer solo te alarga.",
   "how8":"Los bots con <b>nombre rojo</b> son cazadores. Te persiguen, te cortan el paso y disparan armas, así que dales espacio",
-  "how9":"En las partidas cronometradas el mapa <b>se cierra</b> al final. Quédate dentro del círculo rojo del minimapa. El líder lleva una <b>corona</b>: elimínalo para ganar puntos extra",
+  "how9":"Cuando se cierre el mapa, quédate en el círculo rojo. En Clásico con tiempo ganas puntos extra por eliminar al líder. En <b>Relevo real</b>, la corona aparece en el suelo al azar. Llega primero o elimina a quien la lleva para conseguirla. Si el portador muere contra un muro, se desconecta o revive con un Corazón, la corona reaparece al azar para todos.",
   "clone":"Clon de {n}",
   "playerPrefix":"Jugador",
   "lockerTitle":"Vestidor",
@@ -2593,7 +2593,7 @@ pt:{
   "gMaps":"Mapas",
   "gHow":"Controles",
   "how1":"<b>Arraste em qualquer lugar</b> da tela e sua cobra vira para onde você arrastar",
-  "how2":"Segure o <b>Turbo</b>: gasta 6 de tamanho/s e a mesma pontuação nas partidas cronometradas",
+  "how2":"Segure o <b>Turbo</b> para gastar 6 de tamanho por segundo. Em alguns modos com tempo, você também gasta 6 pontos por segundo.",
   "how3":"Depois de pegar uma arma, toque em <b>Arma</b> para disparar. Flechas e tiros gelados vão para onde sua cabeça aponta",
   "how4":"Se sua cabeça bater no corpo de outra cobra, você morre e vira orbes de energia",
   "how5":"Toque no botão de <b>emote</b> no canto inferior esquerdo para provocar os rivais",
@@ -2725,9 +2725,9 @@ pt:{
   "buyNote":"Pagamento seguro pela Stripe",
   "buySaveHint":"Dica: gere um código de transferência em Conta para nunca perder suas compras ao trocar de celular ou limpar o navegador.",
   "netErr":"Sem conexão com o servidor. Tente de novo daqui a pouco.",
-  "how7":"Partidas cronometradas valem por <b>pontos</b>: comer dá pontos, abater uma cobra rouba 40% dos pontos dela e morrer tira 40% dos seus",
+  "how7":"No Clássico com tempo, comer rende <b>pontos</b>. Abater um rival dá 40% dos pontos dele. Morrer tira 40% dos seus. Em Coroa Real, só ganha pontos quem usa a coroa. Comer só aumenta o tamanho.",
   "how8":"Bots com <b>nome vermelho</b> são caçadores. Eles te perseguem, te fecham e disparam armas, então dê espaço a eles",
-  "how9":"Nas partidas cronometradas a arena <b>encolhe</b> no fim. Fique dentro do círculo vermelho no minimapa. O líder usa uma <b>coroa</b>: quem abater o líder ganha pontos extras",
+  "how9":"Quando a arena encolher, fique no círculo vermelho. No Clássico com tempo, abater o líder rende pontos extras. Em <b>Coroa Real</b>, a coroa aparece no chão em um ponto aleatório. Chegue primeiro ou abata quem a usa para ficar com ela. Se o portador morrer ao bater na parede, perder a conexão ou reviver com um Coração, a coroa reaparece ao acaso para todos.",
   "clone":"Clone de {n}",
   "playerPrefix":"Jogador",
   "lockerTitle":"Armário",
@@ -3370,7 +3370,7 @@ ja:{
   "gMaps":"マップ",
   "gHow":"操作方法",
   "how1":"画面の<b>どこでもドラッグ</b>すると、その方向にヘビが曲がります",
-  "how2":"<b>ブースト</b>を長押し：毎秒6の長さを消費し、時間制の試合では同じだけスコアも減ります",
+  "how2":"<b>ブースト</b>を長押しすると、長さが毎秒6減るよ。時間制の一部のモードでは得点も同じだけ減るよ。",
   "how3":"武器を拾ったら<b>武器</b>をタップして発射。弓矢と氷結弾は頭の向いている方向に飛びます",
   "how4":"頭が他のヘビの体にぶつかるとやられて、エネルギー玉になってしまいます",
   "how5":"左下の<b>エモート</b>ボタンでライバルを挑発しよう",
@@ -3502,9 +3502,9 @@ ja:{
   "buyNote":"Stripeによる安全な決済",
   "buySaveHint":"ヒント：「アカウント」で引き継ぎコードを発行しておけば、機種変更やブラウザのデータ消去でも購入したアイテムを失いません。",
   "netErr":"サーバーに接続できません。少し時間をおいてお試しください。",
-  "how7":"時間制の試合は<b>スコア</b>で順位が決まります。食べるとポイント獲得、ヘビを倒すと相手のポイントの40%を奪い、やられると自分のポイントの40%を失います",
+  "how7":"時間制のクラシックでは、食べると<b>得点</b>が増え、相手を倒すとその得点の40%を奪えるよ。倒されると自分の得点の40%を失うよ。王冠リレーで得点が入るのは王冠をかぶっている間だけ。食べると長さだけが増えるよ。",
   "how8":"<b>赤い名前</b>のCPUヘビはハンター。追いかけてきて進路をふさぎ、武器も撃ってくるので距離をとりましょう",
-  "how9":"時間制の試合では終盤にフィールドが<b>縮みます</b>。ミニマップの赤いリングの内側にいましょう。トップのヘビは<b>王冠</b>をかぶっていて、倒すとボーナスポイント",
+  "how9":"フィールドが縮むときはミニマップの赤いリングの内側にいよう。時間制のクラシックでは首位のヘビを倒すとボーナス。<b>王冠リレー</b>では地面のランダムな場所に王冠が出現。早い者勝ちだよ。持ち主を倒すと直接奪えるよ。持ち主が壁にぶつかって倒れたり、回線が切れたり、ハートで復活したりすると、王冠はまた地面のどこかに出現するよ。",
   "clone":"{n}の分身",
   "playerPrefix":"プレイヤー",
   "lockerTitle":"ロッカー",
@@ -4147,7 +4147,7 @@ ko:{
   "gMaps":"맵",
   "gHow":"조작법",
   "how1":"화면 <b>아무 곳이나 드래그</b>하면 뱀이 그 방향으로 돌아요",
-  "how2":"<b>부스트</b>를 길게 누르면 초당 길이 6이 줄고, 시간 제한 매치에서는 점수도 같은 만큼 줄어요",
+  "how2":"<b>부스트</b>를 길게 누르면 초당 길이가 6 줄어요. 일부 시간 제한 모드에서는 점수도 그만큼 줄어요.",
   "how3":"무기를 얻은 뒤 <b>무기</b> 버튼을 눌러 발사하세요. 화살과 얼음탄은 머리가 향한 방향으로 날아가요",
   "how4":"머리가 다른 뱀의 몸에 부딪히면 죽고, 에너지 구슬로 변해요",
   "how5":"왼쪽 아래 <b>이모트</b> 버튼을 눌러 상대를 도발해 보세요",
@@ -4279,9 +4279,9 @@ ko:{
   "buyNote":"Stripe 안전 결제",
   "buySaveHint":"팁: ‘계정’에서 이동 코드를 만들어 두면 휴대폰을 바꾸거나 브라우저 데이터를 지워도 구매한 아이템이 사라지지 않아요.",
   "netErr":"서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.",
-  "how7":"시간 제한 매치는 <b>점수</b>로 순위를 매겨요: 먹으면 점수를 얻고, 뱀을 처치하면 그 뱀 점수의 40%를 빼앗고, 죽으면 내 점수의 40%를 잃어요",
+  "how7":"시간 제한 클래식에서는 먹이를 먹으면 <b>점수</b>를 얻고 상대를 처치하면 상대 점수의 40%를 빼앗아요. 죽으면 내 점수의 40%를 잃어요. 왕관 릴레이에서는 왕관을 써야 점수를 얻고, 먹이는 길이만 늘려요.",
   "how8":"<b>빨간 이름</b>의 봇은 사냥꾼이에요. 나를 쫓아오고, 앞길을 막고, 무기도 쏘니까 거리를 두세요",
-  "how9":"시간 제한 매치 막바지에는 경기장이 <b>좁아져요</b>. 미니맵의 빨간 원 안에 머무르세요. 1등은 <b>왕관</b>을 쓰고 있어요: 처치하면 보너스 점수!",
+  "how9":"경기장이 좁아지면 미니맵의 빨간 원 안에 머무르세요. 시간 제한 클래식에서는 1등을 처치하면 보너스 점수를 받아요. <b>왕관 릴레이</b>에서는 땅에 무작위로 나타난 왕관을 먼저 건드리면 얻어요. 왕관을 쓴 뱀을 처치하면 바로 빼앗아요. 그 뱀이 벽에 부딪혀 죽거나 접속이 끊기거나 하트로 부활하면 왕관이 땅에 무작위로 다시 나타나요.",
   "clone":"{n}의 분신",
   "playerPrefix":"플레이어",
   "lockerTitle":"보관함",
@@ -4763,12 +4763,12 @@ Object.assign(I18N.pt,{"playSubLife":"Sem limite · uma vida · contra bots","du
 Object.assign(I18N.ja,{"playSubLife":"時間無制限 · ライフ1つ · CPU戦","durLife":"時間無制限 · ライフ1つ","durFixed":"{m}分固定","durRowLbl":"時間","durLess":"1分減らす","durMore":"1分増やす","vipRevive":"メンバー復活（長さ{n}）","reviveLeft":"1プレイで最大{m}回復活、残り{n}回","reviveUsed":"このプレイの復活回数を使いきりました","reviveWeb":"アプリなら広告を見て復活できます","vipUpsell":"メンバーなら広告なしで復活","vipT":"月額メンバーシップ","vipD":"広告なしで復活 · 試合間の広告なし · 毎日コイン+{n} · 毎回コイン2倍","vipPrice":"{p}/月","vipActiveBtn":"有効","vipLegal":"期間終了の24時間前までに解約しない限り毎月自動更新され、更新料金は最後の24時間以内に請求されます。{s}のサブスクリプション設定からいつでも解約できます。","vipTerms":"利用規約","vipManage":"サブスクリプションを管理","vipRenews":"有効 · {d}に自動更新","vipEnds":"{d}まで有効","vipOnToast":"メンバーシップが有効になりました","vipRestored":"メンバーシップを復元しました","vipDouble":"メンバー2倍","vipDailyGot":"メンバーボーナス {n}コイン","vipDailyLine":"メンバーは毎日のプレゼントでコイン+{n}","vipDailyAd":"メンバーなら毎日コイン+{n}","testAdT":"テスト広告","testInterT":"試合間のテスト広告","testAdD":"テスト用ページの偽の広告です。本物のアプリではここで実際の広告が流れます。","testAdSkip":"スキップ（報酬なし）","testAdDone":"閉じて報酬を受け取る","testAdClose":"閉じる","testBuy":"テスト購入です。料金はかかっていません","testShop":"テスト用ページの購入はすべて偽物で、料金はかかりません。"});
 Object.assign(I18N.ko,{"playSubLife":"무제한 · 목숨 하나 · 봇과 대결","durLife":"무제한 · 목숨 하나","durFixed":"{m}분 고정","durRowLbl":"시간","durLess":"1분 줄이기","durMore":"1분 늘리기","vipRevive":"멤버 부활 (길이 {n})","reviveLeft":"한 판에 최대 {m}번 부활, {n}번 남음","reviveUsed":"이번 판의 부활 횟수를 다 썼어요","reviveWeb":"앱에서는 광고를 보고 부활할 수 있어요","vipUpsell":"멤버는 광고 없이 부활","vipT":"월간 멤버십","vipD":"광고 없이 부활 · 판 사이 광고 없음 · 매일 코인 {n}개 추가 · 매 판 코인 2배","vipPrice":"{p}/월","vipActiveBtn":"이용 중","vipLegal":"기간이 끝나기 최소 24시간 전에 취소하지 않으면 매달 자동 갱신되며, 갱신 요금은 마지막 24시간 안에 청구돼요. {s} 구독 설정에서 언제든 취소할 수 있어요.","vipTerms":"이용 약관","vipManage":"구독 관리","vipRenews":"이용 중 · {d} 자동 갱신","vipEnds":"{d}까지 이용 가능","vipOnToast":"멤버십이 시작됐어요","vipRestored":"멤버십을 복원했어요","vipDouble":"멤버 2배","vipDailyGot":"멤버 보너스 코인 {n}개","vipDailyLine":"멤버는 매일 선물과 함께 코인 {n}개를 더 받아요","vipDailyAd":"멤버는 매일 코인 {n}개 추가","testAdT":"테스트 광고","testInterT":"판 사이 테스트 광고","testAdD":"테스트 페이지의 가짜 광고예요. 실제 앱에서는 여기서 진짜 광고가 나와요.","testAdSkip":"건너뛰기 (보상 없음)","testAdDone":"닫고 보상 받기","testAdClose":"닫기","testBuy":"테스트 구매예요. 결제되지 않았어요","testShop":"테스트 페이지의 구매는 모두 가짜라 결제되지 않아요."});
 /* v29 Crown Relay and weapon effects */
-Object.assign(I18N.zh,{"mode.crown":"夺冠接力","ruleCrownTip":"追着金色箭头抢王冠。持有每秒 +10 分，连续 15 秒再奖 50 分。","intro.crown.1":"蛇头碰到王冠就能戴上，每秒 +10 分。","intro.crown.2":"连续守住 15 秒再奖 50 分，下一顶王冠会出现在附近。","intro.crown.3":"被击败会掉冠，已得分保留。吃能量只增长度，得分最高者赢。","crownGo":"追着箭头抢王冠","crownMine":"持冠中 · +10 分/秒","crownHunt":"追击 {n}","crownTime":"{n} 秒后 +50","crownLap":"接力成功 · +50","resNoteCrown":"持冠每秒 +10 分，连续 15 秒再奖 50 分。","item.venom":"爆裂毒液","item.venom.d":"2 发。命中或飞到尽头时溅射，附近对手 1.6 秒不能加速，8 秒内持续掉落能量。","item.hole":"脉冲黑洞","item.hole.d":"向前投出持续 7 秒的引力场，周期性把对手拉向核心并削减长度。紫圈闪烁后炸开，击退近处对手。","item.wave.d":"解除中毒、冰冻和眩晕，震退对手并眩晕 1.2 秒，清除敌方子弹、地雷和分身。","vLock":"禁加速！","hurt.v":"中毒 · 暂时无法加速","hurtN.v":"中了{n}的毒 · 暂停加速","tip.wh":"趁引力减弱时向外加速。紫圈闪烁时远离中心，避开爆炸。"});
-Object.assign(I18N.en,{"mode.crown":"Crown Relay","ruleCrownTip":"Chase the gold arrow. Carry the crown for 10 points per second and a 50-point bonus after 15 seconds.","intro.crown.1":"Touch the crown to earn 10 points a second.","intro.crown.2":"Hold it for 15 seconds to earn 50 extra points. A new crown appears nearby.","intro.crown.3":"You drop the crown on death but keep your points. Food adds length only. Highest score wins.","crownGo":"Follow the crown","crownMine":"Crowned · +10/s","crownHunt":"Chase {n}","crownTime":"+50 in {n}s","crownLap":"Relay complete · +50","resNoteCrown":"Earn 10 points per second and 50 extra for a 15-second streak.","item.venom":"Venom Burst","item.venom.d":"2 shots. Bursts on contact or at max range. Nearby rivals cannot boost for 1.6 s and shed energy for 8 s.","item.hole":"Pulse Well","item.hole.d":"Pulses pull rivals into a draining core for 7 s. A flashing purple ring warns of the final blast that knocks them away.","item.wave.d":"Cures poison, freeze and stun. Knocks rivals back and stuns them for 1.2 s. Clears enemy shots, mines and clones.","vLock":"Boost locked","hurt.v":"Poisoned · Boost locked","hurtN.v":"{n} poisoned you · Boost locked","tip.wh":"Boost out between pulses. Leave the flashing purple ring before the blast."});
-Object.assign(I18N.es,{"mode.crown":"Relevo real","ruleCrownTip":"Sigue la flecha dorada. La corona da 10 puntos por segundo y 50 más tras 15 segundos.","intro.crown.1":"Toca la corona para ganar 10 puntos por segundo.","intro.crown.2":"Consérvala 15 segundos para ganar 50 más. Aparecerá otra cerca.","intro.crown.3":"Al morir sueltas la corona y conservas tus puntos. La comida solo alarga. Gana quien más puntos tenga.","crownGo":"Sigue la corona","crownMine":"Corona · +10/s","crownHunt":"Persigue a {n}","crownTime":"+50 en {n}s","crownLap":"Relevo · +50","resNoteCrown":"La corona da 10 puntos por segundo y 50 más tras 15 segundos.","item.venom":"Veneno explosivo","item.venom.d":"2 disparos. Al impactar o llegar al límite, salpica a los rivales. Pierden energía durante 8 s y el impulso durante 1,6 s.","item.hole":"Pozo pulsante","item.hole.d":"Atrae a rivales hacia el núcleo que los encoge durante 7 s. El aro violeta parpadea antes de la explosión que los empuja.","item.wave.d":"Cura veneno, congelación y aturdimiento. Empuja y aturde a rivales 1,2 s y borra sus disparos, minas y clones.","vLock":"Sin impulso","hurt.v":"Veneno · Sin impulso","hurtN.v":"Veneno de {n} · Sin impulso","tip.wh":"Acelera entre pulsos. Sal del aro violeta al parpadear."});
-Object.assign(I18N.pt,{"mode.crown":"Coroa Real","ruleCrownTip":"Siga a seta dourada. A coroa dá 10 pontos por segundo e mais 50 após 15 segundos.","intro.crown.1":"Toque na coroa para ganhar 10 pontos por segundo.","intro.crown.2":"Segure por 15 segundos para ganhar mais 50. Outra coroa aparece por perto.","intro.crown.3":"Ao morrer, você solta a coroa e mantém os pontos. Comida só aumenta o tamanho. Ganha quem tiver mais pontos.","crownGo":"Siga a coroa","crownMine":"Coroa · +10/s","crownHunt":"Persiga {n}","crownTime":"+50 em {n}s","crownLap":"Revezamento · +50","resNoteCrown":"A coroa dá 10 pontos por segundo e mais 50 após 15 segundos.","item.venom":"Veneno explosivo","item.venom.d":"2 tiros. Ao atingir algo ou no fim do alcance, respinga nos rivais. Eles perdem energia por 8 s e o impulso por 1,6 s.","item.hole":"Buraco pulsante","item.hole.d":"Puxa os rivais para o núcleo que os encolhe por 7 s. O anel roxo pisca antes da explosão que os empurra.","item.wave.d":"Cura veneno, gelo e atordoamento. Empurra e atordoa por 1,2 s e remove tiros, minas e clones dos rivais.","vLock":"Sem impulso","hurt.v":"Veneno · Sem impulso","hurtN.v":"Veneno de {n} · Sem impulso","tip.wh":"Acelere entre pulsos e saia do anel roxo quando ele piscar."});
-Object.assign(I18N.ja,{"mode.crown":"王冠リレー","ruleCrownTip":"金色の矢印を追おう。王冠を持つと毎秒10点、15秒間守るとさらに50点。","intro.crown.1":"王冠に触れると毎秒10点。","intro.crown.2":"15秒間守るとさらに50点。近くに次の王冠が現れるよ。","intro.crown.3":"倒されると王冠を落とすけど得点はそのまま。食べ物は長さだけ増えるよ。最高得点で勝利！","crownGo":"王冠を追え","crownMine":"王冠 · 毎秒+10","crownHunt":"{n}を追え","crownTime":"あと{n}秒で+50","crownLap":"リレー成功 · +50","resNoteCrown":"王冠を持つと毎秒10点、15秒間守るとさらに50点。","item.venom":"毒液バースト","item.venom.d":"2発。命中時か射程の端で飛び散り、周囲の敵は1.6秒ダッシュできず、8秒間エネルギーを落とす。","item.hole":"パルスホール","item.hole.d":"7秒間、波状の重力で敵を引き寄せ、中心で長さを削る。紫の輪が点滅したら爆発して敵を吹き飛ばす。","item.wave.d":"毒、氷結、気絶を解除。敵を吹き飛ばして1.2秒気絶させ、敵の弾、地雷、分身を消す。","vLock":"ダッシュ封印","hurt.v":"毒 · ダッシュ封印","hurtN.v":"{n}の毒 · ダッシュ封印","tip.wh":"引力が弱まったらダッシュで脱出。紫の輪が点滅したら外へ！"});
-Object.assign(I18N.ko,{"mode.crown":"왕관 릴레이","ruleCrownTip":"금빛 화살표를 따라가세요. 왕관을 쓰면 초당 10점, 15초를 지키면 추가 50점!","intro.crown.1":"왕관에 닿으면 초당 10점을 얻어요.","intro.crown.2":"15초 동안 지키면 추가 50점! 근처에 새 왕관이 나타나요.","intro.crown.3":"죽으면 왕관을 떨어뜨려도 점수는 그대로예요. 먹이는 길이만 늘려요. 점수가 가장 높으면 승리!","crownGo":"왕관을 쫓아요","crownMine":"왕관 · 초당 +10","crownHunt":"{n} 추격","crownTime":"{n}초 뒤 +50","crownLap":"릴레이 성공 · +50","resNoteCrown":"왕관을 쓰면 초당 10점, 15초 동안 지키면 추가 50점!","item.venom":"독액 폭발","item.venom.d":"2발. 명중하거나 사거리 끝에서 터져 주변 적의 부스트를 1.6초 막고 8초간 에너지를 흘리게 해요.","item.hole":"파동 블랙홀","item.hole.d":"7초간 주기적으로 적을 끌어당겨 중심에서 길이를 줄여요. 보라색 원이 깜빡이면 폭발하며 적을 밀어내요.","item.wave.d":"독, 빙결, 기절을 풀어요. 적을 밀치고 1.2초 기절시키며 적의 탄, 지뢰, 분신을 없애요.","vLock":"부스트 차단","hurt.v":"중독 · 부스트 차단","hurtN.v":"{n}의 독 · 부스트 차단","tip.wh":"중력이 약해지면 부스트로 탈출하세요. 보라색 원이 깜빡이면 피하세요."});
+Object.assign(I18N.zh,{"mode.crown":"夺冠接力","ruleCrownTip":"开局王冠随机出现在地面，先到先得。击杀持冠者可直接夺冠。持冠每秒 +10 分，每满 15 秒再奖 50 分。","intro.crown.1":"王冠随机出现，先碰到就戴上。击杀持冠者，王冠立刻归你。","intro.crown.2":"持冠者撞墙身亡、掉线或用爱心复活，王冠会换个地方出现，大家重新抢。","intro.crown.3":"持冠每秒 +10 分，每满 15 秒额外 +50 分。失冠保留积分，最高分获胜。","crownGo":"抢王冠 · 先到先得","crownMine":"持冠中 · +10 分/秒","crownHunt":"击杀 {n} 夺冠","crownTime":"{n} 秒后 +50","crownLap":"守冠 15 秒 · +50","resNoteCrown":"持冠每秒 +10 分，每满 15 秒再奖 50 分，继续持冠可反复拿奖。","item.venom":"爆裂毒液","item.venom.d":"2 发。命中或飞到尽头时溅射，附近对手 1.6 秒不能加速，8 秒内持续掉落能量。","item.hole":"脉冲黑洞","item.hole.d":"向前投出持续 7 秒的引力场，周期性把对手拉向核心并削减长度。紫圈闪烁后炸开，击退近处对手。","item.wave.d":"解除中毒、冰冻和眩晕，震退对手并眩晕 1.2 秒，清除敌方子弹、地雷和分身。","vLock":"禁加速！","hurt.v":"中毒 · 暂时无法加速","hurtN.v":"中了{n}的毒 · 暂停加速","tip.wh":"趁引力减弱时向外加速。紫圈闪烁时远离中心，避开爆炸。"});
+Object.assign(I18N.en,{"mode.crown":"Crown Relay","ruleCrownTip":"Race to the crown at a random spot or take it by killing the wearer. Score 10 points a second and 50 extra every 15 seconds.","intro.crown.1":"The crown starts on the ground at a random spot. First touch wins it. Only killing the wearer transfers it directly.","intro.crown.2":"If the wearer dies hitting a wall, disconnects or revives with a Heart, the crown returns to a random spot. Race for it again!","intro.crown.3":"Earn 10 points a second and 50 more every 15 seconds. You keep the crown after each bonus and keep your points if you lose it. Highest score wins.","crownGo":"Race to the crown","crownMine":"Crowned · +10/s","crownHunt":"Eliminate {n}","crownTime":"+50 in {n}s","crownLap":"15 seconds crowned · +50","resNoteCrown":"Earn 10 points per second and 50 more every 15 seconds. You keep the crown after each bonus.","item.venom":"Venom Burst","item.venom.d":"2 shots. Bursts on contact or at max range. Nearby rivals cannot boost for 1.6 s and shed energy for 8 s.","item.hole":"Pulse Well","item.hole.d":"Pulses pull rivals into a draining core for 7 s. A flashing purple ring warns of the final blast that knocks them away.","item.wave.d":"Cures poison, freeze and stun. Knocks rivals back and stuns them for 1.2 s. Clears enemy shots, mines and clones.","vLock":"Boost locked","hurt.v":"Poisoned · Boost locked","hurtN.v":"{n} poisoned you · Boost locked","tip.wh":"Boost out between pulses. Leave the flashing purple ring before the blast."});
+Object.assign(I18N.es,{"mode.crown":"Relevo real","ruleCrownTip":"La corona aparece al azar. Llega primero o elimina a quien la lleva. Gana 10 puntos por segundo y 50 más cada 15 segundos.","intro.crown.1":"La corona aparece en el suelo en un lugar al azar. Quien la toque primero se la queda. Solo pasa directamente a quien elimine a su portador.","intro.crown.2":"Si el portador muere contra un muro, se desconecta o revive con un Corazón, la corona reaparece al azar y cualquiera puede tomarla.","intro.crown.3":"Gana 10 puntos por segundo y 50 más cada 15 segundos. Sigues con la corona tras cada premio. Conservas los puntos. Gana quien más sume.","crownGo":"¡Corre por la corona!","crownMine":"Corona · +10/s","crownHunt":"Elimina a {n}","crownTime":"+50 en {n}s","crownLap":"15 s con la corona · +50","resNoteCrown":"Gana 10 puntos por segundo y 50 más cada 15 segundos. Conservas la corona tras cada premio.","item.venom":"Veneno explosivo","item.venom.d":"2 disparos. Al impactar o llegar al límite, salpica a los rivales. Pierden energía durante 8 s y el impulso durante 1,6 s.","item.hole":"Pozo pulsante","item.hole.d":"Atrae a rivales hacia el núcleo que los encoge durante 7 s. El aro violeta parpadea antes de la explosión que los empuja.","item.wave.d":"Cura veneno, congelación y aturdimiento. Empuja y aturde a rivales 1,2 s y borra sus disparos, minas y clones.","vLock":"Sin impulso","hurt.v":"Veneno · Sin impulso","hurtN.v":"Veneno de {n} · Sin impulso","tip.wh":"Acelera entre pulsos. Sal del aro violeta al parpadear."});
+Object.assign(I18N.pt,{"mode.crown":"Coroa Real","ruleCrownTip":"A coroa surge em um ponto aleatório. Chegue primeiro ou abata quem a usa. Ganhe 10 pontos por segundo e mais 50 a cada 15 segundos.","intro.crown.1":"A coroa aparece no chão em um ponto aleatório. Quem tocar primeiro fica com ela. Só quem abate o portador a recebe diretamente.","intro.crown.2":"Se o portador morrer ao bater na parede, perder a conexão ou reviver com um Coração, a coroa reaparece em um ponto aleatório para todos.","intro.crown.3":"Ganhe 10 pontos por segundo e mais 50 a cada 15 segundos. A coroa continua sua após cada bônus. Você mantém seus pontos. Vence quem somar mais.","crownGo":"Corra até a coroa","crownMine":"Coroa · +10/s","crownHunt":"Abata {n}","crownTime":"+50 em {n}s","crownLap":"15 s com a coroa · +50","resNoteCrown":"Ganhe 10 pontos por segundo e mais 50 a cada 15 segundos. A coroa continua sua após cada bônus.","item.venom":"Veneno explosivo","item.venom.d":"2 tiros. Ao atingir algo ou no fim do alcance, respinga nos rivais. Eles perdem energia por 8 s e o impulso por 1,6 s.","item.hole":"Buraco pulsante","item.hole.d":"Puxa os rivais para o núcleo que os encolhe por 7 s. O anel roxo pisca antes da explosão que os empurra.","item.wave.d":"Cura veneno, gelo e atordoamento. Empurra e atordoa por 1,2 s e remove tiros, minas e clones dos rivais.","vLock":"Sem impulso","hurt.v":"Veneno · Sem impulso","hurtN.v":"Veneno de {n} · Sem impulso","tip.wh":"Acelere entre pulsos e saia do anel roxo quando ele piscar."});
+Object.assign(I18N.ja,{"mode.crown":"王冠リレー","ruleCrownTip":"王冠はランダムな場所に出現。早い者勝ちだよ。持ち主を倒しても奪えるよ。毎秒10点、15秒守るたびにさらに50点。","intro.crown.1":"最初は地面のどこかに王冠が出現。先に触れたヘビが手に入れるよ。直接奪えるのは持ち主を倒したときだけ。","intro.crown.2":"持ち主が壁にぶつかって倒れたり、回線が切れたり、ハートで復活したりすると、王冠はまた地面のどこかに出現。みんなで取り合おう！","intro.crown.3":"毎秒10点、15秒守るたびにさらに50点。ボーナス後も王冠はそのまま。王冠を失っても得点は残るよ。最高得点で勝利！","crownGo":"王冠は早い者勝ち！","crownMine":"王冠 · 毎秒+10","crownHunt":"{n}を倒して奪おう","crownTime":"あと{n}秒で+50","crownLap":"15秒守った！ · +50","resNoteCrown":"王冠をかぶると毎秒10点、15秒守るたびにさらに50点。ボーナス後も王冠はそのまま。","item.venom":"毒液バースト","item.venom.d":"2発。命中時か射程の端で飛び散り、周囲の敵は1.6秒ダッシュできず、8秒間エネルギーを落とす。","item.hole":"パルスホール","item.hole.d":"7秒間、波状の重力で敵を引き寄せ、中心で長さを削る。紫の輪が点滅したら爆発して敵を吹き飛ばす。","item.wave.d":"毒、氷結、気絶を解除。敵を吹き飛ばして1.2秒気絶させ、敵の弾、地雷、分身を消す。","vLock":"ダッシュ封印","hurt.v":"毒 · ダッシュ封印","hurtN.v":"{n}の毒 · ダッシュ封印","tip.wh":"引力が弱まったらダッシュで脱出。紫の輪が点滅したら外へ！"});
+Object.assign(I18N.ko,{"mode.crown":"왕관 릴레이","ruleCrownTip":"왕관은 무작위 위치에 나타나요. 먼저 차지하거나 왕관을 쓴 뱀을 처치하세요. 초당 10점, 15초마다 50점 추가!","intro.crown.1":"시작할 때 땅에 무작위로 나타나는 왕관을 먼저 건드리세요. 왕관을 쓴 뱀을 처치해야만 바로 빼앗을 수 있어요.","intro.crown.2":"왕관을 쓴 뱀이 벽에 부딪혀 죽거나 접속이 끊기거나 하트로 부활하면 왕관이 땅에 무작위로 다시 나타나요. 먼저 차지하세요!","intro.crown.3":"초당 10점, 15초마다 50점 추가! 보너스를 받아도 왕관은 그대로예요. 왕관을 잃어도 점수는 남아요. 최고 점수로 승리하세요!","crownGo":"왕관을 먼저 잡아요","crownMine":"왕관 · 초당 +10","crownHunt":"{n} 처치 시 획득","crownTime":"{n}초 뒤 +50","crownLap":"왕관 15초 유지 · +50","resNoteCrown":"왕관을 쓰면 초당 10점, 15초마다 50점 추가! 보너스를 받아도 계속 왕관을 써요.","item.venom":"독액 폭발","item.venom.d":"2발. 명중하거나 사거리 끝에서 터져 주변 적의 부스트를 1.6초 막고 8초간 에너지를 흘리게 해요.","item.hole":"파동 블랙홀","item.hole.d":"7초간 주기적으로 적을 끌어당겨 중심에서 길이를 줄여요. 보라색 원이 깜빡이면 폭발하며 적을 밀어내요.","item.wave.d":"독, 빙결, 기절을 풀어요. 적을 밀치고 1.2초 기절시키며 적의 탄, 지뢰, 분신을 없애요.","vLock":"부스트 차단","hurt.v":"중독 · 부스트 차단","hurtN.v":"{n}의 독 · 부스트 차단","tip.wh":"중력이 약해지면 부스트로 탈출하세요. 보라색 원이 깜빡이면 피하세요."});
 // Short labels leave room for the artwork in narrow portrait layouts.
 for(const [lang,labels] of Object.entries({
   en:['Today','Tomorrow','Day {n} of 7','Bonus item','Claimed','Previous tiers','Next tiers','{n} XP to tier {i}','Locked'],
@@ -4876,8 +4876,9 @@ const ZONE_MIN=1800,ZONE_K=1.15,ZONE_DRIFT=4590;
    14: v24 control zones in a chain, gold veins near players; 15: v25 escape mode; 16: v27 rounds of any whole minute;
    17: v28 later final ring in short rounds; 18: v29 Crown Relay and revised combat events;
    19: v30 seeded arena routes, new terrain, Surf Shell, Twin Fins and Tide Bell;
-   20: v32 separated food generations and synchronised pickup claims) */
-const NET_VER=20;
+   20: v32 separated food generations and synchronised pickup claims;
+   21: v35 Crown Relay reports the victim's life and Heart saves for direct succession) */
+const NET_VER=21;
 const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const B64I=new Int16Array(128).fill(-1);for(let i=0;i<64;i++)B64I[B64.charCodeAt(i)]=i;
 /* fixed-width base64 numbers for the compact network strings */
@@ -6186,23 +6187,26 @@ function objTarget(me,now){
   if(G.rule==='gold'){veinScan(now);let best=null,bd=Infinity;for(const v of G.veins||[]){if(v.n<3)continue;const d=Math.hypot(me.x-v.x,me.y-v.y);if(d<bd){bd=d;best=v;}}
     return best?{x:best.x,y:best.y,r:VEIN_R*0.6,kind:'gold',n:best.n}:null;}
   return null;}
-/* Crown Relay. Only the host awards points, even when a guest is carrying the crown.
-   Progress is measured in simulated time so a background tab cannot bank a full lap. */
+/* Crown Relay. Only the host rules on contact, succession and simulated hold time. */
 const CROWN_MS=15000,CROWN_RATE=10,CROWN_BONUS=50,CROWN_REACH=100;
 function crownPlace(prev){
-  const x=prev?prev.x:0,y=prev?prev.y:0;
-  for(let i=0;i<48;i++){
-    const a=Math.random()*TAU,d=prev?1500+Math.random()*900:Math.random()*1400;
-    const px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;
-    if(Math.hypot(px,py)>R*.75||inSolid(px,py,175))continue;
-    if(G.obstacles.some(o=>(o.meta.grav||o.meta.zone==='burn')&&Math.hypot(px-o.x,py-o.y)<o.r*(o.meta.grav||1)+150))continue;
-    return {x:px,y:py};
+  // Give the opening sprint a clear runway. Later races start a short trip from the last holder.
+  let best=null,clearance=0;
+  for(let i=0;i<96;i++){
+    const near=prev&&i<48,a=Math.random()*TAU,d=near?1600+Math.random()*1500:Math.sqrt(Math.random())*R*.70;
+    const x=(near?prev.x:0)+Math.cos(a)*d,y=(near?prev.y:0)+Math.sin(a)*d;
+    if(Math.hypot(x,y)>R*.80||prev&&Math.hypot(x-prev.x,y-prev.y)<1500||inSolid(x,y,175)||spawnThreat(x,y))continue;
+    if(G.obstacles.some(o=>(o.meta.grav||o.meta.zone==='burn'||o.meta.terrain)&&Math.hypot(x-o.x,y-o.y)<o.r*(o.meta.grav||1)+150))continue;
+    let gap=Infinity;
+    for(const s of all)if(s.alive)gap=Math.min(gap,Math.hypot(x-s.x,y-s.y)-s.r);
+    if(gap>(prev?550:960))return {x,y};
+    if(gap>Math.max(300,clearance)){best={x,y};clearance=gap;}
   }
-  return safeSpot();
+  return best||safeSpot();
 }
 function crownReset(prev){
   const p=crownPlace(prev);
-  G.king=null;G.relay={x:p.x,y:p.y,held:'',ms:0,lap:prev?prev.lap+1:0};
+  G.king=null;G.relay={x:p.x,y:p.y,held:'',ms:0,lap:prev?prev.lap:0};
 }
 function crownNotice(before,c){
   if(c.held===myKey&&before!==myKey){missionAdd('king',1);sfx('levelup');toast(t('crownMine'),t('crownTime',{n:15}));}
@@ -6212,52 +6216,104 @@ function crownNotice(before,c){
   }
   G.king=c.held||null;
 }
+// Rendered remote snakes lag by a few frames. Never give a dead or disconnected view a crown.
+function crownRemote(st,now){
+  const m=st.lastMe;
+  if(!m||!st.info||now-st.lastRecv>3000)return null;
+  return {key:st.info.key,name:st.info.nm,life:m.l,hv:m.hv,alive:m.a&&st.info.alive,x:m.x,y:m.y,r:m.r};
+}
+function crownActor(key,now){
+  if(!key||key[0]==='c')return null;
+  if(key===myKey||G.auth&&key[0]==='b')return ownedByKey(key);
+  for(const st of streams.values())if(st.info&&st.info.key===key)return crownRemote(st,now);
+  return null;
+}
+function crownKillerLife(key,now){
+  if(!G.auth&&key[0]==='b'){
+    const snaps=streams.get(hostPeer)?.snaps;
+    return snaps?.[snaps.length-1]?.data.byKey.get(key)?.l||findSnake(key)?.life||0;
+  }
+  return crownActor(key,now)?.life||0;
+}
+function crownGive(c,s){
+  const prev=c.held;
+  c.held=s.key;c.name=s.name;c.life=s.life;c.hv=s.hv|0;c.x=s.x;c.y=s.y;c.ms=0;c.approach=null;
+  crownNotice(prev,c);
+}
+function crownRace(c,now){
+  // For two arrivals in one frame, estimate which head crossed the pickup radius first.
+  const near=c.approach||(c.approach=new Map());
+  let best=null,first=Infinity,distance=Infinity;
+  function enter(s){
+    if(!s||!s.alive)return;
+    const dx=s.x-c.x,dy=s.y-c.y,r=CROWN_REACH+s.r;
+    if(dx*dx+dy*dy>(r+300)**2){near.delete(s.key);return;}
+    const gap=Math.hypot(dx,dy)-r,prev=near.get(s.key);
+    if(gap>0){near.set(s.key,{life:s.life,gap});return;}
+    const arrival=prev&&prev.life===s.life?prev.gap/(prev.gap-gap):1;
+    if(arrival<first||arrival===first&&gap<distance){best=s;first=arrival;distance=gap;}
+  }
+  enter(G.me);
+  for(const b of G.bots)enter(b);
+  for(const st of streams.values())enter(crownRemote(st,now));
+  if(best)crownGive(c,best);
+}
+// Keep one frame's deaths separate from the limited replay feed. Resolve a chain in either order.
+function crownDeath(victim,life,hv,killer,killerLife){
+  if(!G.auth||!G.relay?.held||!scoring())return;
+  const deaths=G.round.crownDeaths||(G.round.crownDeaths=new Map());
+  deaths.set(victim,{life,hv:hv|0,killer,killerLife});
+}
 function crownStep(dt,now){
   const c=G.relay;if(!G.auth||!c||!scoring()||now>G.round.end||G.mode==='quick'&&introOpen)return;
-  if(!c.held){
-    let best=null,d2=Infinity;
-    for(const s of all){
-      if(!s.alive||s.kind==='c')continue;
-      const x=s.x-c.x,y=s.y-c.y,d=x*x+y*y;
-      if(d<(CROWN_REACH+s.r)**2&&d<d2){best=s;d2=d;}
-    }
-    if(best){c.held=best.key;c.life=best.life;c.x=best.x;c.y=best.y;c.ms=0;crownNotice('',c);}
-    return;
+  const deaths=G.round.crownDeaths;G.round.crownDeaths=null;
+  if(!c.held){crownRace(c,now);return;}
+  let key=c.held,life=c.life,hv=c.hv|0;
+  while(deaths&&deaths.has(key)){
+    const hit=deaths.get(key);
+    if(hit.life!==life||hit.hv!==hv)break;
+    deaths.delete(key);
+    if(!hit.killer||hit.killer===key){key='';break;}
+    key=hit.killer;
+    const next=crownActor(key,now);
+    if(!next||hit.killerLife&&next.life!==hit.killerLife){key='';break;}
+    life=next.life;hv=next.hv|0;
   }
-  const s=findSnake(c.held);
-  if(!s||!s.alive||s.life!==c.life){
-    const prev=c.held;c.held='';c.ms=0;
-    if(inSolid(c.x,c.y,30)||Math.hypot(c.x,c.y)>R-60)Object.assign(c,crownPlace(c));
-    crownNotice(prev,c);return;
+  const s=crownActor(key,now);
+  if(!s||!s.alive||s.life!==life||(s.hv|0)!==hv){
+    crownReset(c);crownNotice(c.held,G.relay);return;
   }
+  if(key!==c.held){crownGive(c,s);return;}
   c.x=s.x;c.y=s.y;
-  const was=c.ms;c.ms=Math.min(CROWN_MS,c.ms+dt*1000);
-  const ticks=Math.floor(c.ms/1000)-Math.floor(was/1000);
+  // Snap sub-microsecond drift so exactly 900 frames at 60 Hz earns the full bonus.
+  let total=c.ms+dt*1000;
+  if(Math.abs(total-Math.round(total))<1e-6)total=Math.round(total);
+  const ticks=Math.floor(total/1000)-Math.floor(c.ms/1000),laps=Math.floor(total/CROWN_MS);
+  c.ms=total%CROWN_MS;c.lap+=laps;
   if(ticks>0){
-    const points=ticks*CROWN_RATE+(c.ms>=CROWN_MS?CROWN_BONUS:0);
+    const points=ticks*CROWN_RATE+laps*CROWN_BONUS;
     G.sc.set(s.key,(G.sc.get(s.key)||0)+points);
     if(s===G.me){floatAt(s.x,s.y,'+'+points,'#ffd23f');sfx('coin');}
   }
-  if(c.ms>=CROWN_MS){if(s===G.me){sfx('levelup');toast(t('crownLap'));}
-    crownReset(c);crownNotice(c.held,G.relay);}
+  if(laps&&s===G.me){sfx('levelup');toast(t('crownLap'));}
 }
 function crownPack(){
   const c=G.relay,a=[[myKey,myScore()]];
   for(const st of streams.values())if(st.info&&a.length<6)a.push([st.info.key,G.sc.get(st.info.key)||0]);
-  return [G.round.id,Math.round(c.x),Math.round(c.y),c.held,Math.floor(c.ms),c.lap,a];
+  return [G.round.id,Math.round(c.x),Math.round(c.y),c.held,Math.floor(c.ms),c.lap,a,c.life|0,c.name||''];
 }
 function crownSync(a){
   if(!Array.isArray(a)||a[0]!==G.round.id||!Number.isFinite(a[1])||!Number.isFinite(a[2])||Math.hypot(a[1],a[2])>R+10)return;
-  const prev=G.relay,c=G.relay={x:a[1],y:a[2],held:safeKey(a[3]),ms:clamp(a[4]|0,0,CROWN_MS),lap:a[5]|0};
+  const prev=G.relay,c=G.relay={x:a[1],y:a[2],held:safeKey(a[3]),ms:clamp(a[4]|0,0,CROWN_MS-1),lap:a[5]|0,life:a[7]|0,name:cleanName(a[8])};
   if(Array.isArray(a[6]))for(const row of a[6].slice(0,6)){
     if(Array.isArray(row)){const key=safeKey(row[0]);if(key[0]==='p')G.sc.set(key,clamp(row[1]|0,0,100000));}}
-  if(prev&&prev.held===myKey&&prev.lap<c.lap){toast(t('crownLap'));sfx('levelup');}
+  if(prev&&prev.held===myKey&&c.held===myKey&&prev.life===c.life&&prev.lap<c.lap){toast(t('crownLap'));sfx('levelup');}
   crownNotice(prev?prev.held:'',c);
 }
 function crownHud(){
   const c=G.relay;if(!c||!c.held)return t('crownGo');
   const who=findSnake(c.held);
-  return (c.held===myKey?t('crownMine'):t('crownHunt',{n:who?who.name:t('friend')}))+'\n'+t('crownTime',{n:Math.ceil((CROWN_MS-c.ms)/1000)});
+  return (c.held===myKey?t('crownMine'):t('crownHunt',{n:c.name||(who?who.name:t('friend'))}))+'\n'+t('crownTime',{n:Math.ceil((CROWN_MS-c.ms)/1000)});
 }
 function stepControl(dt,now){const zone=controlZone(now);G.controlState=null;if(!zone)return;
   let holder=null,count=0;for(const s of all)if(s.alive&&s.kind!=='c'&&Math.hypot(s.x-zone.x,s.y-zone.y)<=zone.r){count++;holder=s;}
@@ -6364,7 +6420,7 @@ function grantItem(s,ti,now,x,y){let d=ITEMS[ti];const me=s===G.me;
 /* ================= weapons ================= */
 function nearestEnemy(s,range,vis,preferPlayers){let best=null,bd=range*range;
   for(const o of all){if(o===s||!o.alive||o.owner===s.owner||sameTeam(s,o))continue;if(vis&&(o.fl&(F.ghost|F.hide)))continue;if(s.isBot&&(o.fl&F.blink))continue;
-    const dx=o.x-s.x,dy=o.y-s.y;let d=dx*dx+dy*dy;if(preferPlayers&&o.kind==='p')d*=0.5;if(d<bd){bd=d;best=o;}}return best;}
+    const dx=o.x-s.x,dy=o.y-s.y;let d=dx*dx+dy*dy;if(s.isBot&&G.rule==='crown'&&o.key===G.king&&d<range*range)return o;if(preferPlayers&&o.kind==='p')d*=0.5;if(d<bd){bd=d;best=o;}}return best;}
 /* The shell uses actual boosted movement. A stun or running out of mass is not a release.
    The resulting shield and magnet travel on their ordinary network flags. */
 function stepSurf(s,dt,now){
@@ -6608,7 +6664,7 @@ function cutTail(s,keep,now){const n=s.body.length>>1,lost=s.mass*(1-keep);
   s.mass*=keep;s.trim();s.buildBody();lineDrops(pts,lost,s.skin,now,s.key,true);}
 function fatal(s,killerOwner,killerName,now){
   if(G.round.over||!s.alive)return false;
-  if(s.hearts>0&&!eliminationPhase(now)){s.hearts--;s.invulnT=now+2500;cutTail(s,0.8,now);
+  if(s.hearts>0&&!eliminationPhase(now)){s.hearts--;if(G.rule==='crown')s.hv=(s.hv|0)+1;s.invulnT=now+2500;cutTail(s,0.8,now);
     vfx('ring',{x:s.x,y:s.y,col:[1,0.3,0.42],r0:20,r1:200,dur:600});burst(s.x,s.y,20,26,[1,0.35,0.45],260,700,12,1);
     pushFx(['H',Math.round(s.x),Math.round(s.y)],now);
     if(s===G.me){
@@ -6630,11 +6686,18 @@ function killOwned(s,killerOwner,killerName,now){if(G.round.over||!s.alive)retur
   let lost=0;if(scoring()){const sc=G.sc.get(s.key)||0;
     if(G.rule==='gold'){lost=Math.round(sc);G.sc.set(s.key,0);if(lost>0)dropGold(s,lost,now);}else if(G.rule!=='escape'&&G.rule!=='crown'){lost=Math.round(sc*STEAL);G.sc.set(s.key,sc-lost);}}
   if(s===G.me){G.lastLost=lost;if(G.rule==='duel')G.duelOut=true;}
-  if(G.auth)pushEvent(killerName,s.name,killerOwner,s.key,lost);
-  else if(s===G.me)G.dd={i:++G.deathSeq,k:String(killerOwner||''),kn:String(killerName||''),p:lost};
+
+  const relay=G.rule==='crown',kl=relay&&killerOwner?crownKillerLife(killerOwner,now):0;
+  if(G.auth){
+    if(relay)crownDeath(s.key,s.life,s.hv,killerOwner,kl);
+    pushEvent(killerName,s.name,killerOwner,s.key,lost);
+  }else if(s===G.me){
+    G.dd={i:++G.deathSeq,k:String(killerOwner||''),kn:String(killerName||''),p:lost};
+    if(relay)Object.assign(G.dd,{l:s.life,hv:s.hv|0,kl});
+  }
   if(s===G.me)uiMeDied(killerName,now);}
 /* ev: [seq, killer name, victim name, killer key, victim key, points for the killer, 1 if the victim wore the crown] */
-function pushEvent(kn,vn,kk,vk,pts){const king=!!vk&&vk===G.king&&!!kk&&kk!==vk;if(G.rule==='gold')pts=0;else if(king&&scoring())pts=(pts|0)+KING_BONUS;if(G.rule==='escape'){pts=escSideKey(vk)==='r'?ESC_KILL_PTS:0;
+function pushEvent(kn,vn,kk,vk,pts){const king=!!vk&&vk===G.king&&!!kk&&kk!==vk;if(G.rule==='gold'||G.rule==='crown')pts=0;else if(king&&scoring())pts=(pts|0)+KING_BONUS;if(G.rule==='escape'){pts=escSideKey(vk)==='r'?ESC_KILL_PTS:0;
   if(pts&&G.esc&&G.mode==='host'&&scoring()&&kk&&kk!==vk&&kk!==myKey)G.esc.caught.set(kk,(G.esc.caught.get(kk)|0)+pts);}
   const ev=[++G.evSeq,cleanName(kn),cleanName(vn),String(kk||'').slice(0,24),String(vk||'').slice(0,24),Math.max(0,pts|0),king?1:0];
   G.events.push(ev);if(G.events.length>8)G.events.shift();processEvent(ev);}
@@ -6832,6 +6895,7 @@ function botThink(b,now){const T=tierOf(b),hx=b.x,hy=b.y,r=b.r,dc=Math.hypot(hx-
   /* Hysteresis keeps an inward trip active until well clear of the rim. */
   if(dc>Z-240-r*5){if(!nav.goal||nav.goal.kind!=='return')nav.goal={kind:'return',x:G.zx+(hx-G.zx)*0.5,y:G.zy+(hy-G.zy)*0.5,until:now+25000};}
   else if(nav.goal&&nav.goal.kind==='return'&&dc<G.zr*0.72)nav.goal=null;
+  if(nav.goal?.kind==='relay'&&nav.goal.held!==G.relay?.held)nav.goal=null;
   if(!botGoalValid(nav.goal,b,now))nav.goal=null;
   if(assigned&&now>=nav.forceUntil&&(!nav.goal||nav.goal.kind!=='return')){
     const a=Math.atan2(hy-zone.y,hx-zone.x)+(Math.hypot(hx-zone.x,hy-zone.y)<zone.r*1.3?nav.side*0.65:0),d=zone.r*(0.6+0.05*((ix>>2)%5));
@@ -6843,7 +6907,7 @@ function botThink(b,now){const T=tierOf(b),hx=b.x,hy=b.y,r=b.r,dc=Math.hypot(hx-
       const lead=clamp(160+pd*0.3,200,520),side=nav.huntSide*(r+prey.r+90);
       nav.goal={kind:'hunt',ref:prey,x:prey.x+ca*lead-sa*side,y:prey.y+sa*lead+ca*side,until:now+3000};nav.forceUntil=0;}}
   const hard=b.tier===2;
-  if(!b.hunter&&(!nav.goal||(nav.goal.kind!=='return'&&nav.goal.kind!=='control'))&&now>=nav.forceUntil&&T.hunt>0&&b.mass>30&&(hard||b.aggr<T.hunt)){
+  if(G.rule!=='crown'&&!b.hunter&&(!nav.goal||(nav.goal.kind!=='return'&&nav.goal.kind!=='control'))&&now>=nav.forceUntil&&T.hunt>0&&b.mass>30&&(hard||b.aggr<T.hunt)){
     let prey=nav.goal&&nav.goal.kind==='hunt'?nav.goal.ref:null,pd=prey?Math.hypot(prey.x-hx,prey.y-hy):T.huntR;
     if(!prey)for(const o of all){if(o===b||!o.alive||o.owner===b.owner||o.kind==='c'||sameTeam(b,o)||(o.fl&(F.ghost|F.hide|F.blink|F.shield)))continue;
       const d=Math.hypot(o.x-hx,o.y-hy);if(d<pd&&b.mass>o.mass*(hard?0.7:0.9)){prey=o;pd=d;}}
@@ -6863,12 +6927,23 @@ function botThink(b,now){const T=tierOf(b),hx=b.x,hy=b.y,r=b.r,dc=Math.hypot(hx-
   /* Even a rich food patch cannot keep a bot in the same little circle forever. */
   if(now>=nav.roamAt&&nav.goal.kind!=='return'&&nav.goal.kind!=='hunt'&&nav.goal.kind!=='roam'&&nav.goal.kind!=='control'){
     nav.goal=botRoamGoal(b,now);nav.roamAt=now+18000+Math.random()*5000;}
-  if(G.rule==='crown'&&G.relay&&G.relay.held!==b.key&&nav.goal.kind!=='return'&&now>=nav.forceUntil){
-    const c=G.relay,d=Math.hypot(c.x-hx,c.y-hy);
-    if(ix%9===c.lap%9||d<(G.easy?560:1100)){
-      const carrier=c.held&&findSnake(c.held),lead=carrier?clamp(d*.32,80,340):0;
-      nav.goal={kind:'relay',x:c.x+(carrier?Math.cos(carrier.angle)*lead:0),y:c.y+(carrier?Math.sin(carrier.angle)*lead:0),until:now+300};nav.roamAt=now+5000;
-    }}
+  if(G.rule==='crown'&&G.relay&&nav.goal.kind!=='return'&&now>=nav.forceUntil){
+    const c=G.relay,carrier=c.held&&findSnake(c.held);
+    if(c.held===b.key){
+      const threat=nearestEnemy(b,900,true,false);
+      if(threat){
+        const flee=Math.atan2(hy-threat.y,hx-threat.x);
+        nav.goal={kind:'relay',held:b.key,x:hx+Math.cos(flee)*650,y:hy+Math.sin(flee)*650,until:now+300};
+      }
+    }else{
+      // Race directly for a free crown. Against a moving carrier, spread out to intercept.
+      const d=Math.hypot(c.x-hx,c.y-hy),a=carrier?carrier.angle:0;
+      const lead=carrier?Math.min(110+(ix%5)*75,d*(.24+.08*(ix%5))):0;
+      const side=carrier?((ix%7)-3)*Math.min(90,d*.095):0;
+      nav.goal={kind:'relay',held:c.held,x:c.x+Math.cos(a)*lead-Math.sin(a)*side,y:c.y+Math.sin(a)*lead+Math.cos(a)*side,until:now+300};
+    }
+    nav.roamAt=now+5000;
+  }
   const goal=nav.goal;let desired=Math.atan2(goal.y-hy,goal.x-hx);
   if(b.field&&b.field.type==='current'){
     /* Aim slightly upstream when crossing a current. */
@@ -7072,7 +7147,7 @@ function decNet(e,clone){if(!e||typeof e!=='object')return null;const P=decNetPt
   const s=skinOfNet(e.s,e.dz),m=Number(e.m),g=Number(e.g);
   return {k:'',o:'',n:cleanName(e.n)||t('noname'),s,ac:typeof e.ac==='string'&&Object.prototype.hasOwnProperty.call(ACCESSORY_ID,e.ac)?e.ac:'none',tr:(e.tr|0)>0&&(e.tr|0)<TRAILS.length?e.tr|0:0,l:e.l|0,m:Number.isFinite(m)?clamp(m,1,clone?120:30000):10,a:!!e.a,f:(e.f|0)&0xffff,g:Number.isFinite(g)?clamp(g/100,1,2.5):1,q:clone?clamp((e.q|0)/10,1,5):1,sc:clamp(e.c|0,0,1e7),d:(e.d|0)===2?2:0,P};}
 /* maxPts 1 sends only the head (bots far from every guest, kept for the leaderboard and minimap) */
-function netOf(s,maxPts){return {k:s.key,n:s.name,s:netSkin(s.skin),dz:s.skin>=BASE_SKINS&&SKINS[s.skin]?SKINS[s.skin].diy:undefined,ac:s.accessory&&s.accessory!=='none'?s.accessory:undefined,tr:s.trail>0?s.trail:undefined,l:s.life,m:Math.round(s.mass),a:s.alive?1:0,f:s.fl,g:Math.round(s.gs*100),o:s.kind==='c'?s.owner:undefined,q:s.lm!==1?Math.round(s.lm*10):undefined,
+function netOf(s,maxPts){return {k:s.key,n:s.name,s:netSkin(s.skin),dz:s.skin>=BASE_SKINS&&SKINS[s.skin]?SKINS[s.skin].diy:undefined,ac:s.accessory&&s.accessory!=='none'?s.accessory:undefined,tr:s.trail>0?s.trail:undefined,l:s.life,hv:G.rule==='crown'&&s.kind==='p'?(s.hv|0):undefined,m:Math.round(s.mass),a:s.alive?1:0,f:s.fl,g:Math.round(s.gs*100),o:s.kind==='c'?s.owner:undefined,q:s.lm!==1?Math.round(s.lm*10):undefined,
   c:G.round.end&&s.kind!=='c'?Math.round(G.sc.get(s.key)||0):undefined,d:s.tier===2?2:undefined,
   p:encNetPts(s.alive&&maxPts>1?s.netPts(maxPts):[s.x,s.y])};}
 /* bots the host only summarised: too far from every guest to be drawn */
@@ -7096,8 +7171,10 @@ function handlePeer(p,now){const pr=p.presence;if(!pr||typeof pr!=='object')retu
   if(pr.me){const n=decNet(pr.me,false);if(n){n.k='p'+id;n.o=n.k;
     /* a snake cannot jump: an impossible move of the head within the same life keeps the last believable outline */
     const lm=prev&&prev.lastMe;
-    if(lm&&lm.l===n.l&&lm.a&&n.a&&Math.hypot(n.P[0]-lm.x,n.P[1]-lm.y)>800*Math.max(0.05,(now-lm.at)/1000)+300)n.P=lm.P;
-    else data.lastMe={l:n.l,a:n.a,x:n.P[0],y:n.P[1],P:n.P,at:now};
+    if(lm&&lm.l===n.l&&lm.a&&n.a&&Math.hypot(n.P[0]-lm.x,n.P[1]-lm.y)>800*Math.max(0.05,(now-lm.at)/1000)+300){
+      n.P=lm.P;lm.hv=pr.me.hv|0;
+    }
+    else data.lastMe={l:n.l,a:n.a,hv:pr.me.hv|0,r:radiusOf(n.m)*n.g,x:n.P[0],y:n.P[1],P:n.P,at:now};
     data.snakes.push(n);if(n.a)data.eye=[n.P[0],n.P[1]];}}
   if(!(pr.me&&pr.me.a)&&Array.isArray(pr.vp)&&pr.vp.length===2&&pr.vp.every(Number.isFinite)&&Math.hypot(pr.vp[0],pr.vp[1])<=R)data.eye=pr.vp.slice();
   if(Array.isArray(pr.os))for(const e of pr.os.slice(0,host?BOT_COUNT+40:8)){const n=decNet(e,!host||String(e.k||'')[0]==='c');if(!n)continue;
@@ -7295,7 +7372,9 @@ function ingestGuest(peer,pr,id,now){if(G.round.over)return;let g=guests.get(pee
       if((+d[1]|0)>0)spawnDeathDrops(P,clamp(+d[1]||1,1,5000),skin,now,(d[3]===1||d[3]===2)?'p'+id:'',d[3]===2);
       /* gold a dead guest carried: never more than the host saw it collect */
       if(G.rule==='gold'&&(d[4]|0)>0){const gold=Math.min(d[4]|0,Math.ceil(gb.ub*1.1+40));if(gold>0){spawnGold(P,gold,now);gb.ub=Math.max(0,gb.ub-gold);}}}}
-  if(pr.dd&&typeof pr.dd==='object'){const i=pr.dd.i|0;if(i>g.dd){g.dd=i;pushEvent(typeof pr.dd.kn==='string'?pr.dd.kn:'',name,safeKey(pr.dd.k),'p'+id,clamp(pr.dd.p|0,0,1e7));}}}
+  if(pr.dd&&typeof pr.dd==='object'){const i=pr.dd.i|0;if(i>g.dd){g.dd=i;
+    if(G.rule==='crown'&&lm&&(pr.dd.l|0)===lm.l&&!lm.a)crownDeath('p'+id,lm.l,pr.dd.hv,safeKey(pr.dd.k),pr.dd.kl|0);
+    pushEvent(typeof pr.dd.kn==='string'?pr.dd.kn:'',name,safeKey(pr.dd.k),'p'+id,clamp(pr.dd.p|0,0,1e7));}}}
 function applyWorld(pr,now){if(G.mode!=='guest'||(pr.ri|0)<G.round.id)return;
   if((pr.ri|0)>G.round.id){if(!G.pendingWorld||(pr.ri|0)>(G.pendingWorld.ri|0)||((pr.ri|0)===(G.pendingWorld.ri|0)&&pr.t>G.pendingWorld.t))G.pendingWorld=pr;return;}
   if((G.round.over&&G.worldReady)||(Number.isFinite(G.lastWorldT)&&Number(pr.t)<=G.lastWorldT))return;
@@ -7363,7 +7442,7 @@ function sendS(now){const me=G.me,host=G.mode==='host';
   const timed=!!G.round.end,valOf=s=>timed?(G.sc.get(s.key)||0):s.mass;
   const summary=b=>e64(+b.key.slice(1),2)+e64(b.mass>=100&&!(b.fl&(F.ghost|F.hide))?1:0,1)+e64(clamp((b.x+R)/FB_Q,0,4095),2)+e64(clamp((b.y+R)/FB_Q,0,4095),2)+e64(clamp(valOf(b),0,262143),3);
   if(host&&!G.round.over){const alive=G.bots.filter(b=>b.alive),top=new Set(alive.slice().sort((a,b)=>valOf(b)-valOf(a)).slice(0,TOP_BRIEF));
-    for(const b of alive){if(eyeD2(b)<NEAR_R*NEAR_R)full.push(b);else if(top.has(b))brief.push(b);else fb+=summary(b);}}
+    for(const b of alive){if(eyeD2(b)<NEAR_R*NEAR_R)full.push(b);else if(top.has(b)||G.rule==='crown'&&G.king===b.key)brief.push(b);else fb+=summary(b);}}
   let pts=G.botPts,o=null,bytes=0;
   for(let k=0;k<BOT_COUNT+16;k++){
     o={r:host?'h':'g',ri:G.round.id,id:myId,t:Math.round(now),nm:prof.name,me:me?netOf(me,ME_PTS):null,vp,os:full.map(s=>netOf(s,pts)).concat(clones.map(s=>netOf(s,Math.min(pts,16))),brief.map(s=>netOf(s,1))),hx,fx:k<6?fxl:fxl.slice(-4),mn};
@@ -7428,7 +7507,7 @@ const P2P=(()=>{
   function onMsg(fromId,m){if(!m||typeof m!=='object')return;heard.set(fromId,performance.now());if(m.k==='hb')return;
     if(isHost){
       /* a guest only ever speaks for itself: its connection is the sender, and room-wide messages come from the host alone */
-      if(m.k==='sync'||m.k==='full'||(m.k==='pr'&&!roomOk(m.r)))return;
+      if(m.k==='sync'||m.k==='full'||(m.k==='pr'&&(!roomOk(m.r)||m.p?.r==='h')))return;
       m.f=fromId;bcast(m,fromId);}
     const label=typeof m.f==='string'?m.f.slice(0,64):fromId;if(label===myLabel)return;
     if(m.k==='pr'&&roomOk(m.r)){const key=m.r+'|'+label,s=m.s|0;if(s&&s<=(seqIn.get(key)||0))return;seqIn.set(key,s);
@@ -8972,7 +9051,7 @@ class SnakeMesh{
     const turn=clamp(angDiff(this.prevAng,ang)/Math.max(dt,0.001),-4,4);this.prevAng=ang;this.turn=lerp(this.turn,turn,0.2);
     /* the head leans into turns */
     h.rotation.set(s.pv?.04*Math.sin(now*.002):clamp(-this.turn*0.07,-0.3,0.3),-ang,s.pv?.055:0);
-    if(s.key===G.king&&s.alive){if(!this.crown){this.crown=makeCrown();this.root.add(this.crown);}const cs=Math.max(hr,14)*1.55;
+    if(s.key===G.king&&s.alive&&(G.rule!=='crown'||s.life===G.relay?.life)){if(!this.crown){this.crown=makeCrown();this.root.add(this.crown);}const cs=Math.max(hr,14)*1.55;
       /* leaning back so the camera sees it from the side, as a crown and not a ring */
       this.crown.position.set(b[0],h.position.y+hr*1.1+cs*0.5+Math.sin(now*0.004)*3,b[1]);this.crown.scale.setScalar(cs);this.crown.rotation.set(-0.7,now*0.0012,0);this.crown.visible=true;}
     else if(this.crown)this.crown.visible=false;
@@ -9335,22 +9414,48 @@ function drawLabel(g,text,font,fill,stroke,lw,x,y){if(!text)return;const c=label
 let hudRects=[],hudRectsT=0;
 function topPanels(now){if(now>hudRectsT){hudRectsT=now+500;hudRects=[];for(const sel of ['.stats','#board','#mini']){const e=document.querySelector(sel);if(!e||e.offsetParent===null)continue;const r=e.getBoundingClientRect();if(r.width&&r.height)hudRects.push(r);}}return hudRects;}
 /* Draw the pickup circle in world space. The smaller clock follows its carrier. */
+// The loose crown sits on its pickup circle. The worn one is already a mesh on the snake.
+function drawLooseCrown(g,r,now){
+  const pulse=(now%1350)/1350;
+  g.save();g.scale(1,.82);
+  const light=g.createRadialGradient(0,0,0,0,0,r);
+  light.addColorStop(0,'rgba(255,252,173,.65)');light.addColorStop(1,'rgba(255,196,40,.18)');
+  g.fillStyle=light;g.lineWidth=5;g.strokeStyle='rgba(85,49,17,.5)';
+  g.beginPath();g.arc(0,0,r,0,TAU);g.fill();g.stroke();
+  g.lineWidth=2.5;g.strokeStyle='#fff3a3';g.stroke();
+  g.globalAlpha=1-pulse;g.beginPath();g.arc(0,0,r*(1+pulse*.38),0,TAU);g.stroke();
+  g.restore();
+  const sz=clamp(r/54,.72,1.2);
+  g.scale(sz,sz);g.fillStyle='rgba(47,29,36,.28)';g.beginPath();g.ellipse(0,13,19,5,0,0,TAU);g.fill();
+  g.translate(0,-10+Math.sin(now*.0045)*3);
+  g.strokeStyle='#302043';g.lineWidth=3;g.lineJoin='round';
+  const gold=g.createLinearGradient(0,-17,0,14);
+  gold.addColorStop(0,'#fffbc1');gold.addColorStop(.48,'#ffe546');gold.addColorStop(1,'#f38a14');
+  g.fillStyle=gold;g.beginPath();g.moveTo(-16,12);g.lineTo(-21,-11);g.lineTo(-10,-4);g.lineTo(0,-18);
+  g.lineTo(10,-4);g.lineTo(21,-11);g.lineTo(16,12);g.quadraticCurveTo(0,16,-16,12);g.fill();g.stroke();
+  g.fillStyle='#ffcd36';
+  for(const x of [-21,0,21]){
+    const y=x?-11:-18;g.beginPath();g.arc(x,y,3.5,0,TAU);g.fill();g.stroke();
+    g.fillStyle='#fffde5';g.beginPath();g.arc(x-1,y-1,1.4,0,TAU);g.fill();g.fillStyle='#ffcd36';
+  }
+  g.lineWidth=2;g.beginPath();g.moveTo(-16,6);g.quadraticCurveTo(0,9,16,6);g.stroke();
+  g.strokeStyle='#fff096';g.beginPath();g.moveTo(-14,9);g.quadraticCurveTo(0,12,14,9);g.stroke();
+  g.strokeStyle='#6b2644';g.fillStyle='#f03563';g.beginPath();g.moveTo(0,-7);g.lineTo(6,0);g.lineTo(0,7);g.lineTo(-6,0);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#ffcada';g.beginPath();g.moveTo(0,-5);g.lineTo(0,0);g.lineTo(-4,0);g.fill();
+}
 function drawRelayMarker(g,now){
   const c=G.relay;if(!c||G.round.over)return;
-  const owner=c.held&&findSnake(c.held),s=owner||c,p=proj(s.x,3,s.y);if(!p.ok)return;
+  const owner=c.held&&findSnake(c.held),s=owner&&owner.life===c.life?owner:c,p=proj(s.x,3,s.y);if(!p.ok)return;
   const q=proj(s.x+CROWN_REACH,3,s.y),r=clamp(Math.abs(q.sx-p.sx),12,130);
   if(p.sx< -r||p.sx>VW+r||p.sy< -r||p.sy>VH+r)return;
-  const y=p.sy-(owner?clamp(r*.68,30,60):0);
-  g.save();g.translate(p.sx,y);g.lineCap='round';
+  g.save();g.translate(p.sx,p.sy);g.lineCap='round';
   if(c.held){
-    g.strokeStyle='rgba(30,13,6,.8)';g.lineWidth=5;g.beginPath();g.arc(0,0,21,0,TAU);g.stroke();
-    g.strokeStyle='#ffdd55';g.lineWidth=3;g.beginPath();g.arc(0,0,21,-Math.PI/2,-Math.PI/2+TAU*c.ms/CROWN_MS);g.stroke();
-  }else{
-    const a=(now%1200)/1200;g.scale(1,.84);
-    g.fillStyle='rgba(255,197,50,.25)';g.strokeStyle='#ffe588';g.lineWidth=3;
-    g.beginPath();g.arc(0,0,r,0,TAU);g.fill();g.stroke();
-    g.globalAlpha=1-a;g.beginPath();g.arc(0,0,r*(1+a*.45),0,TAU);g.stroke();
-  }
+    // Leave a gap above the snake for the crown and the player's name.
+    const radius=clamp(r*((s.r||15)*1.9+15)/CROWN_REACH,26,96),start=-Math.PI/4,sweep=1.5*Math.PI;
+    g.scale(1,.83);g.strokeStyle='rgba(43,25,43,.62)';g.lineWidth=5;
+    g.beginPath();g.arc(0,0,radius,start,start+sweep);g.stroke();
+    g.strokeStyle='#ffdd55';g.lineWidth=3;g.beginPath();g.arc(0,0,radius,start,start+sweep*c.ms/CROWN_MS);g.stroke();
+  }else drawLooseCrown(g,r,now);
   g.restore();
 }
 function drawObjective(g,now,me){if(!me||G.round.over||G.tutWorld)return;const tg=objTarget(me,now);if(!tg)return;
@@ -9359,7 +9464,8 @@ function drawObjective(g,now,me){if(!me||G.round.over||G.tutWorld)return;const t
     icon=tg.kind==='crown'?'👑':tg.kind==='gold'?'\u{1F4B0}':tg.kind==='exit'?'\u{1F6AA}':tg.kind==='prey'?'\u{1F3C3}':'\u{1F3AF}',dist=t('meters',{d:Math.round(Math.max(0,d-(tg.kind==='exit'?tg.r:0))/10)});
   g.save();g.lineJoin='round';
   const pin=proj(tg.x,30,tg.y);
-  if(pin.ok&&pin.sx>26&&pin.sx<VW-26&&pin.sy>120&&pin.sy<VH-160){if(tg.kind==='prey'){g.restore();return;}
+  const covered=tg.kind==='crown'&&topPanels(now).some(r=>pin.sx>r.left-16&&pin.sx<r.right+16&&pin.sy>r.top-16&&pin.sy<r.bottom+16);
+  if(!covered&&pin.ok&&pin.sx>26&&pin.sx<VW-26&&pin.sy>120&&pin.sy<VH-160){if(tg.kind==='prey'||tg.kind==='crown'){g.restore();return;}
     const y=pin.sy-40+Math.sin(now*0.005)*5;g.lineWidth=3;g.strokeStyle='rgba(5,8,16,.75)';g.fillStyle=col;
     g.beginPath();g.moveTo(pin.sx,y+28);g.lineTo(pin.sx-9,y+10);g.lineTo(pin.sx+9,y+10);g.closePath();g.stroke();g.fill();
     g.beginPath();g.arc(pin.sx,y,16,0,TAU);g.stroke();g.fill();g.font='17px '+BODY_FONT;g.fillText(icon,pin.sx,y+1);
@@ -11835,7 +11941,7 @@ paintCloud();
 /* ================= anonymous play statistics =================
    Only sent when the page has an account server, and players can turn it off in the account sheet.
    A random device id (not the account token), a session id, and small events like "match started" or "died to lava". */
-const GAME_VER='34';
+const GAME_VER='35';
 const PLATFORM=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''))?'ios':/Android/.test(navigator.userAgent)?'android':'desktop';
 const STATS=(()=>{let dev=store.get('ssld-dev','');if(typeof dev!=='string'||!/^[a-z0-9]{12,24}$/.test(dev)){dev=(Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10)).replace(/[^a-z0-9]/g,'').slice(0,16).padEnd(12,'0');store.set('ssld-dev',dev);}
   return {dev,sid:(Math.random().toString(36).slice(2,12)+'000000').slice(0,10),q:[],on:CLOUD&&store.get('ssld-stats',true)!==false,perf:null};})();
