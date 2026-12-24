@@ -4875,8 +4875,9 @@ const ZONE_MIN=1800,ZONE_K=1.15,ZONE_DRIFT=4590;
    (11: v22 moved rooms to the game's own signalling server and added skins; 13: v23 bigger arena, new power-ups;
    14: v24 control zones in a chain, gold veins near players; 15: v25 escape mode; 16: v27 rounds of any whole minute;
    17: v28 later final ring in short rounds; 18: v29 Crown Relay and revised combat events;
-   19: v30 seeded arena routes, new terrain, Surf Shell, Twin Fins and Tide Bell) */
-const NET_VER=19;
+   19: v30 seeded arena routes, new terrain, Surf Shell, Twin Fins and Tide Bell;
+   20: v32 separated food generations and synchronised pickup claims) */
+const NET_VER=20;
 const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const B64I=new Int16Array(128).fill(-1);for(let i=0;i<64;i++)B64I[B64.charCodeAt(i)]=i;
 /* fixed-width base64 numbers for the compact network strings */
@@ -5745,37 +5746,50 @@ function obsQuery(x,y,pad,out){const L=G.obstacles;let g=L.og;
   return n;}
 function obsGrav(){const L=G.obstacles;if(!L.gv||L.gvn!==L.length){L.gvn=L.length;L.gv=L.filter(o=>o.meta&&o.meta.grav);}return L.gv;}
 function inSolid(x,y,pad){const n=obsQuery(x,y,pad,SOLID_Q);for(let i=0;i<n;i++){const o=SOLID_Q[i];if(!o.meta.solid)continue;const rr=o.r+pad,dx=x-o.x,dy=y-o.y;if(dx*dx+dy*dy<rr*rr)return o;}return null;}
-function foodAt(seed,slot,gen,now){const k=slot*36+gen,m=MAPS[G.map];let x=0,y=0;
+/* The wire carries only a 2-bit generation. Reconstruct this slot in order even after skipped
+   snapshots, so every pair (including 3 -> 0) is farther apart than two magnet radii. */
+function foodAt(seed,slot,gen,now){
+  const k=slot*36+gen,m=MAPS[G.map],prior=gen?[]:null;
+  for(let g=0;g<gen;g++)prior.push(foodSpot(seed,slot,g,prior));
+  const {x,y}=foodSpot(seed,slot,gen,prior);
+  const u3=rnd3(seed,k,3),u4=rnd3(seed,k,4),v=m.rich?(u4<0.15?3:(u4<0.45?2:1)):(u4<0.06?3:(u4<0.24?2:1));
+  return {x,y,c:(u3*FOOD_COLORS.length)|0,v,ph:u3*60,born:now};}
+function foodSpot(seed,slot,gen,prior){const k=slot*36+gen,m=MAPS[G.map];let x=0,y=0;
   const lane=slot%24,group=(slot-lane)*36+gen;
-  for(let a=0;a<12;a++){
+  for(let a=0;a<12+625;a++){
     if(a===0&&lane<5){
       const h=rnd3(seed,group,81)*TAU,dist=(R-480)*Math.sqrt(rnd3(seed,group,82));
       let cx=Math.cos(h)*dist,cy=Math.sin(h)*dist,heading=h+Math.PI/2;
-      if(m.flow&&Math.floor(slot/24)<Math.round(m.obs[0][1]*AREA_K)){
+      /* Mark landmarks with the opening trail only. Later trails use a fresh shared centre. */
+      if(!gen&&m.flow&&Math.floor(slot/24)<Math.round(m.obs[0][1]*AREA_K)){
         const o=G.obstacles[Math.floor(slot/24)];
         if(o){cx=o.x;cy=o.y;heading=o.type==='current'?o.a:Math.atan2(o.y,o.x)+Math.PI/2;}
       }else if(m.lanes&&slot%96<5){
         const across=slot%192<5,along=(rnd3(seed,group,83)*2-1)*(R-450),offset=(rnd3(seed,group,84)-.5)*m.lanes;
         cx=across?along:offset;cy=across?offset:along;heading=across?0:Math.PI/2;
-      }else if(G.obstacles.length&&slot%48<5){
+      }else if(!gen&&G.obstacles.length&&slot%48<5){
         const o=G.obstacles[Math.floor(slot/48)%G.obstacles.length],gap=o.r*(o.meta.grav||1)+(o.type==='bush'?-o.r:95);
         cx=o.x+Math.cos(h)*gap;cy=o.y+Math.sin(h)*gap;
       }
       const u=(lane-2)*58,v=(lane-2)*(lane-2)*6-12;
       x=cx+Math.cos(heading)*u-Math.sin(heading)*v;y=cy+Math.sin(heading)*u+Math.cos(heading)*v;
       if(x*x+y*y>(R-55)*(R-55))continue;
-    }else{
+    }else if(a<12){
       const an=rnd3(seed,k,1+a*7)*TAU,rr=(R-50)*Math.sqrt(rnd3(seed,k,2+a*7));
       x=Math.cos(an)*rr;y=Math.sin(an)*rr;
+    }else{
+      /* A deterministic 25x25 interior grid avoids stacking failed placements at the origin. */
+      const cell=(a-12+slot)%625;x=(cell%25-12)*500;y=(Math.floor(cell/25)-12)*500;
     }
+    let near=false;
+    for(let j=0;j<gen;j++){const dx=x-prior[j].x,dy=y-prior[j].y;if(dx*dx+dy*dy<1400*1400){near=true;break;}}
+    if(near)continue;
     const n=obsQuery(x,y,18,SOLID_Q);let bad=false;
     for(let i=0;i<n;i++){const o=SOLID_Q[i];if(!o.meta.solid&&o.meta.zone!=='burn')continue;
       const dx=x-o.x,dy=y-o.y,r=o.r+18;if(dx*dx+dy*dy<r*r){bad=true;break;}}
-    if(!bad)break;
-    if(a===11){x=0;y=0;}
+    if(!bad)return {x,y};
   }
-  const u3=rnd3(seed,k,3),u4=rnd3(seed,k,4),v=m.rich?(u4<0.15?3:(u4<0.45?2:1)):(u4<0.06?3:(u4<0.24?2:1));
-  return {x,y,c:(u3*FOOD_COLORS.length)|0,v,ph:u3*60,born:now};}
+  throw new Error('No legal food position');}
 /* food lives in a coarse grid so eating and bot food searches only look at nearby cells */
 const FG_CELL=256,FG_N=Math.ceil(2*R/FG_CELL)+1,fgCells=[],fgCellOf=new Int32Array(FOOD_SLOTS).fill(-1),fgPos=new Int32Array(FOOD_SLOTS);
 for(let i=0;i<FG_N*FG_N;i++)fgCells.push([]);
@@ -5790,7 +5804,9 @@ function foodNear(x,y,rad,out){let n=0;const x0=fgIx(x-rad),x1=fgIx(x+rad),y0=fg
   for(let cy=y0;cy<=y1;cy++){const row=cy*FG_N;for(let cx=x0;cx<=x1;cx++){const a=fgCells[row+cx];for(let k=0;k<a.length;k++)out[n++]=a[k];}}return n;}
 function setFood(i,gen,now){foodGen[i]=gen;food[i]=foodAt(G.seed,i,gen,now);fgPlace(i);}
 function setAllFood(now){for(let i=0;i<FOOD_SLOTS;i++){food[i]=foodAt(G.seed,i,foodGen[i],now);fgPlace(i);}}
-function bumpFood(i,now){setFood(i,(foodGen[i]+1)%FOOD_GENS,now);}
+function bumpFood(i,now){setFood(i,(foodGen[i]+1)%FOOD_GENS,now);
+  /* A claim must come from a world packet newer than the one showing the previous orb. */
+  if(G.mode==='host')food[i].after=G.lastWorldT;}
 function addDrop(x,y,v,c,now,crumb=false,by=''){const ox=x-G.zx,oy=y-G.zy,d=Math.hypot(ox,oy),Z=G.zr-12;if(d>Z){x=G.zx+ox*Z/d;y=G.zy+oy*Z/d;}
   const so=inSolid(x,y,8);if(so){const dx=x-so.x,dy=y-so.y,dd=Math.hypot(dx,dy)||1;x=so.x+dx/dd*(so.r+12);y=so.y+dy/dd*(so.r+12);}
   /* Boost crumbs may replace crumbs, never a corpse; low-value corpse orbs still count as remains. */
@@ -5808,18 +5824,18 @@ function dropRgb(c){return c===GOLD_C?GOLD_RGB:c<10?FOOD_RGB[c]:skinMain(SKINS[(
 /* a corpse is the colour of its skin; codes 10 to 62 name a skin, newer skins use the nearest food colour, 63 is gold */
 function dropColor(skin){skin|=0;if(skin>=0&&skin<53)return 10+skin;const m=skinMain(SKINS[skin]||SKINS[0]);let best=0,bd=Infinity;
   for(let i=0;i<FOOD_RGB.length;i++){const c=FOOD_RGB[i],d=(c[0]-m[0])**2+(c[1]-m[1])**2+(c[2]-m[2])**2;if(d<bd){bd=d;best=i;}}return best;}
-function spawnDeathDrops(P,mass,skin,now,by=''){const n2=P.length>>1;if(!n2||mass<1)return;
-  if(n2===1&&mass<=2){addDrop(P[0],P[1],mass,dropColor(skin),now,true,by);return;}
+function spawnDeathDrops(P,mass,skin,now,by='',revive=false){const n2=P.length>>1;if(!n2||mass<1)return;
+  if(n2===1&&mass<=2){addDrop(P[0],P[1],mass,dropColor(skin),now,!revive,by);return;}
   const cnt=clamp(Math.round(mass/5),3,45),v=clamp(Math.round(mass*0.75/cnt),1,35),c=dropColor(skin);
   if(n2===1){for(let k=0;k<cnt;k++)addDrop(P[0]+(Math.random()-.5)*30,P[1]+(Math.random()-.5)*30,v,c,now,false,by);return;}
   const cum=[0];let total=0;for(let i=1;i<n2;i++){total+=Math.hypot(P[i*2]-P[i*2-2],P[i*2+1]-P[i*2-1]);cum.push(total);}
   let j=0;for(let k=0;k<cnt;k++){const s=total*(k+0.5)/cnt;while(j<n2-2&&cum[j+1]<s)j++;
     const seg=(cum[j+1]-cum[j])||1,t=clamp((s-cum[j])/seg,0,1);
     addDrop(P[j*2]+(P[j*2+2]-P[j*2])*t+(Math.random()-.5)*16,P[j*2+1]+(P[j*2+3]-P[j*2+1])*t+(Math.random()-.5)*16,v,c,now,false,by);}}
-/* drops along a polyline: the host spawns them, a guest asks the host to. own: key of the snake that may not eat them back */
-function lineDrops(pts,mass,skin,now,own){if(mass<1||pts.length<2)return;
-  if(G.auth)spawnDeathDrops(pts,mass,skin,now,own||'');
-  else G.outDl.push({seq:++G.dlSeq,t:now,m:Math.round(mass),p:encPts(subsample(pts,36)),o:own?1:0});}
+/* Guest drop origin: 0 public, 1 boost trail, 2 heart revive (even a single tiny orb). */
+function lineDrops(pts,mass,skin,now,own,revive=false){if(mass<1||pts.length<2)return;
+  if(G.auth)spawnDeathDrops(pts,mass,skin,now,own||'',revive);
+  else G.outDl.push({seq:++G.dlSeq,t:now,m:Math.round(mass),p:encPts(subsample(pts,36)),o:own?(revive?2:1):0});}
 
 function ownedList(){const o=[];if(G.round.over)return o;if(G.me&&G.me.alive)o.push(G.me);if(G.auth)for(const b of G.bots)if(b.alive)o.push(b);for(const c of G.clones)if(c.alive)o.push(c);return o;}
 function gather(){all.length=0;if(G.me&&G.me.alive)all.push(G.me);if(G.auth)for(const b of G.bots)if(b.alive)all.push(b);
@@ -6281,25 +6297,29 @@ function envCheck(s,now,dt){s.burn=false;s.hide=false;
 
 /* ================= eating and pickups ================= */
 const eatBuf=[],hitBuf=[],eatDropBuf=[];
-function eat(s,now){if(s.kind==='c')return;const hx=s.x,hy=s.y,mag=act(s,'magnet',now),mult=act(s,'grow',now)?3:1,base=s.r+12;
+function eat(s,now){if(s.kind==='c'||(!G.auth&&G.worldReady===false))return;const hx=s.x,hy=s.y,mag=act(s,'magnet',now),mult=act(s,'grow',now)?3:1,base=s.r+12;
   /* collect first: eating moves an orb to another grid cell */
   const nf=foodNear(hx,hy,mag?300:base+9,eatBuf);let nh=0;
   for(let q=0;q<nf;q++){const i=eatBuf[q],f=food[i],dx=f.x-hx,dy=f.y-hy,rr=mag?300:base+f.v*3;if(dx*dx+dy*dy<rr*rr)hitBuf[nh++]=i;}
   for(let q=0;q<nh;q++){const i=hitBuf[q],f=food[i];
     if(G.auth)bumpFood(i,now);
-    else{const pf=pendFood.get(i);if(pf&&pf.gen===foodGen[i])continue;pendFood.set(i,{gen:foodGen[i],t:now});myEats.push({k:'f'+i+'.'+foodGen[i].toString(36),t:now});}
-    s.mass+=f.v*FOOD_MASS*mult*GROWTH_RATE;gainScore(s,f.v*FOOD_MASS*mult);s.lastEat=now;if(s===G.me){sfx('eat');if(G.tut)G.tut.eats++;missionAdd('eat',1);}slurp(f.x,f.y,FOOD_RGB[f.c],s,now,3+f.v*1.8,mag);}
+    else{const pf=pendFood.get(i);if(pf&&pf.gen===foodGen[i])continue;
+      const claim={slot:i,gen:foodGen[i],life:s.life,value:f.v*FOOD_MASS*mult,k:'f'+i+'.'+foodGen[i]+'.'+Number(G.lastWorldT).toString(36)};
+      pendFood.set(i,claim);myEats.push(claim);}
+    s.mass+=f.v*FOOD_MASS*mult*GROWTH_RATE;gainScore(s,f.v*FOOD_MASS*mult);s.lastEat=now;if(s===G.me){sfx('eat');if(G.tut)G.tut.eats++;if(G.auth)missionAdd('eat',1);}slurp(f.x,f.y,FOOD_RGB[f.c],s,now,3+f.v*1.8,mag);}
   const nd=dropsNear(hx,hy,mag?300:base+24,eatDropBuf);
-  for(let q=0;q<nd;q++){const d=eatDropBuf[q];eatDropBuf[q]=null;const own=!!d.by&&d.by===s.key;if(now-d.born<350||(own&&(d.v>2||now-d.born<OWN_CRUMB_MS)))continue;const dx=d.x-hx,dy=d.y-hy,rr=mag?300:base+6+d.v*0.5;if(dx*dx+dy*dy>=rr*rr)continue;
+  for(let q=0;q<nd;q++){const d=eatDropBuf[q];eatDropBuf[q]=null;const own=!!d.by&&d.by===s.key;if(now-d.born<350||(own&&(!d.crumb||now-d.born<OWN_CRUMB_MS)))continue;const dx=d.x-hx,dy=d.y-hy,rr=mag?300:base+6+d.v*0.5;if(dx*dx+dy*dy>=rr*rr)continue;
+    const dv=d.v*(own?OWN_CRUMB_SHARE:mult);
     if(G.auth)G.drops.delete(d.id);
-    else{if(pendDrop.has(d.id))continue;pendDrop.set(d.id,now);myEats.push({k:'d'+d.id.toString(36),t:now});}
+    else{if(pendDrop.has(d.id))continue;pendDrop.set(d.id,now);if(d.c===GOLD_C){queuePrize(s,d);continue;}
+      myEats.push({k:'d'+d.id.toString(36),life:s.life,value:dv,seen:d.seen});}
     if(d.c===GOLD_C){s.mass+=1;gainGold(s,d.v);s.lastEat=now;if(s===G.me)sfx('coin');slurp(d.x,d.y,GOLD_RGB,s,now,7,mag);continue;}
-    const dv=own?d.v*OWN_CRUMB_SHARE:d.v;s.mass+=dv*mult*GROWTH_RATE;gainScore(s,dv*mult);s.lastEat=now;if(s===G.me){sfx('eat');if(G.tut)G.tut.eats++;missionAdd('eat',1);}slurp(d.x,d.y,dropRgb(d.c),s,now,4+Math.sqrt(d.v)*2.6,mag);}
+    s.mass+=dv*GROWTH_RATE;gainScore(s,dv);s.lastEat=now;if(s===G.me){sfx('eat');if(G.tut)G.tut.eats++;if(G.auth)missionAdd('eat',1);}slurp(d.x,d.y,dropRgb(d.c),s,now,4+Math.sqrt(d.v)*2.6,mag);}
   /* in the gentle first match the power-ups are all the new player's */
   if(G.easy&&s.kind==='b')return;
   const IL=G.items.size?itemList():null;if(IL)for(let q=0;q<IL.length;q++){const it=IL[q];if(now-it.born<300||G.items.get(it.id)!==it)continue;const dx=it.x-hx,dy=it.y-hy,rr=s.r+26+(mag?110:0);if(dx*dx+dy*dy>=rr*rr)continue;
     if(G.auth)G.items.delete(it.id);
-    else{if(pendItem.has(it.id))continue;pendItem.set(it.id,now);myEats.push({k:'i'+it.id.toString(36),t:now});}
+    else{if(pendItem.has(it.id))continue;pendItem.set(it.id,now);queuePrize(s,it);continue;}
     grantItem(s,it.t,now,it.x,it.y);}}
 /* timed matches rank by score: eating adds points, a kill steals part of the victim's points */
 const STEAL=0.4,KILL_PTS=10,KING_BONUS=60;
@@ -6309,8 +6329,10 @@ function gainScore(s,v){if(scoring()&&s.kind!=='c'&&G.rule!=='gold'&&G.rule!=='e
 function gainGold(s,v){if(scoring()&&s.kind!=='c')G.sc.set(s.key,(G.sc.get(s.key)||0)+v);}
 /* a snake that dies in gold rush drops every coin it carried; a guest asks the host to drop them */
 function dropGold(s,gold,now){const P=subsample(s.body,30);if(G.auth)spawnGold(P,gold,now);else G.outDl.push({seq:++G.dlSeq,t:now,m:0,p:encPts(P),o:0,g:Math.round(gold)});}
-function spawnGold(P,gold,now){const n2=P.length>>1;if(!n2||!(gold>=1))return;const cnt=clamp(Math.ceil(gold/GOLD_V),1,40),v=clamp(Math.round(gold/cnt),1,35);
-  for(let k=0;k<cnt;k++){const i=Math.floor(k/cnt*n2)*2;addDrop(P[i]+(Math.random()-.5)*44,P[i+1]+(Math.random()-.5)*44,v,GOLD_C,now);}}
+function spawnGold(P,gold,now){const n2=P.length>>1;if(!n2||!Number.isFinite(gold)||gold<1)return;
+  /* Preserve the usual scatter count unless the 35-point orb limit requires more. */
+  const total=Math.min(Math.floor(gold),MAX_DROPS*35),cnt=Math.max(Math.min(40,Math.ceil(total/GOLD_V)),Math.ceil(total/35)),v=Math.floor(total/cnt),extra=total%cnt;
+  for(let k=0;k<cnt;k++){const i=Math.floor(k/cnt*n2)*2;addDrop(P[i]+(Math.random()-.5)*44,P[i+1]+(Math.random()-.5)*44,v+(k<extra?1:0),GOLD_C,now);}}
 function grantItem(s,ti,now,x,y){let d=ITEMS[ti];const me=s===G.me;
   if(d.id==='mystery'){ti=pickItemType(Math.random(),true);d=ITEMS[ti];if(me)floatAt(x,y,t('mystery',{n:d.name}),d.color);}
   if(d.id==='heart'&&eliminationPhase(now)){ti=IT.shield;d=ITEMS[ti];}
@@ -6415,7 +6437,12 @@ function aimAssist(s,spd,range,cone){let best=null,bs=Infinity;
   const v=(best.fl&F.turbo?TURBO_SPEED:best.fl&F.boost?BOOST_SPEED:BASE_SPEED)*(best.fl&F.frozen?0.5:best.fl&(F.stun|F.chill)?0.6:1),vx=Math.cos(best.angle)*v,vy=Math.sin(best.angle)*v;
   let tx=best.x,ty=best.y;for(let k=0;k<2;k++){const tt=Math.hypot(tx-s.x,ty-s.y)/spd;tx=best.x+vx*tt;ty=best.y+vy*tt;}
   return s.angle+clamp(angDiff(s.angle,Math.atan2(ty-s.y,tx-s.x)),-cone,cone);}
-function fireProj(s,kind,now,offset=0){const pj=PROJ[kind],W=WEAPON_BALANCE,ang=kind==='k'?s.angle+offset:kind==='f'?s.angle:aimAssist(s,pj.spd,pj.maxD,s.isBot||s.kind==='c'?W.botAssist:W.arrowAssist);
+function shotHeading(s,kind,offset=0){
+  if(kind==='k')return s.angle+offset;
+  if(kind==='f')return s.angle;
+  const pj=PROJ[kind],W=WEAPON_BALANCE;
+  return aimAssist(s,pj.spd,pj.maxD,s.isBot||s.kind==='c'?W.botAssist:W.arrowAssist);}
+function fireProj(s,kind,now,offset=0){const pj=PROJ[kind],ang=shotHeading(s,kind,offset);
   const ca=Math.cos(ang),sa=Math.sin(ang),x0=s.x+ca*(s.r+6),y0=s.y+sa*(s.r+6);
   const sid=pushFx(['P',kind,Math.round(x0),Math.round(y0),Math.round(ang*1000),Math.round(now)],now);
   G.projs.push({sid,kind,x0,y0,ang,ca,sa,spd:pj.spd,maxD:pj.maxD,pr:pj.pr,t0:now,d:0,pd:0,own:true,
@@ -6557,7 +6584,7 @@ function applyHit(s,kind,frac,atkOwner,atkName,now,x,y){if(G.round.over||!s.aliv
   if(s===G.me)uiHurt(kind,atkName,keep);}
 function cutTail(s,keep,now,noDrops,own){const n=s.body.length>>1,lost=s.mass*(1-keep);
   const from=Math.max(1,Math.floor((n-1)*keep)),pts=n>1?s.body.slice(from*2):[s.x,s.y];
-  s.mass*=keep;s.trim();s.buildBody();if(!noDrops)lineDrops(pts,lost,s.skin,now,own?s.key:'');}
+  s.mass*=keep;s.trim();s.buildBody();if(!noDrops)lineDrops(pts,lost,s.skin,now,own?s.key:'',!!own);}
 function fatal(s,killerOwner,killerName,now){
   if(G.round.over||!s.alive)return false;
   if(s.hearts>0&&!eliminationPhase(now)){s.hearts--;s.invulnT=now+2500;cutTail(s,0.8,now,false,true);
@@ -6833,7 +6860,7 @@ function botThink(b,now){const T=tierOf(b),hx=b.x,hy=b.y,r=b.r,dc=Math.hypot(hx-
   for(const h of G.holes||[]){if(h.owner===b.owner||now>=h.t1)continue;const dx=hx-h.x,dy=hy-h.y;if(dx*dx+dy*dy<HOLE_R*HOLE_R*0.6){b.target=Math.atan2(dy,dx);b.boost=b.mass>MIN_BOOST+20;break;}}}
 /* split clones circle their target and close in, so the target has to break out or get boxed in */
 function cloneThink(c,now){let t=c.preyKey?findSnake(c.preyKey):null;
-  if(!t||!t.alive||(t.fl&F.ghost)||t.owner===c.owner||sameTeam(c,t)){t=nearestEnemy(c,1500,true,true);c.preyKey=t?t.key:null;}
+  if(!t||!t.alive||(t.fl&(F.ghost|F.hide))||t.owner===c.owner||sameTeam(c,t)){t=nearestEnemy(c,1500,true,true);c.preyKey=t?t.key:null;}
   if(!t){c.boost=false;if(Math.random()<0.2)c.target=c.angle+(Math.random()-.5)*1.2;return;}
   const age=(now-c.born)/1000,rr=lerp(320,125,clamp((age-1.2)/9,0,1))+t.r;c.phi+=(300/rr)*0.08;
   let px=t.x+Math.cos(c.phi)*rr,py=t.y+Math.sin(c.phi)*rr;const qx=px-G.zx,qy=py-G.zy,d=Math.hypot(qx,qy),Z=G.zr-80;if(d>Z){px=G.zx+qx*Z/d;py=G.zy+qy*Z/d;}
@@ -7062,7 +7089,9 @@ function handlePeer(p,now){const pr=p.presence;if(!pr||typeof pr!=='object')retu
   if(G.mode==='host'&&pr.r==='g'){
     if(G.rule==='duel'&&G.me&&G.me.alive&&st.info.alive)G.round.peak=Math.max(2,G.round.peak||0);
     ingestGuest(p.peer,pr,id,now);}
-  else if(G.mode==='guest'&&host){hostPeer=p.peer;G.hostSeenAt=now;ingestHostS(pr);}}
+  else if(G.mode==='guest'&&host){hostPeer=p.peer;G.hostSeenAt=now;ingestHostS(pr);
+    if(Array.isArray(pr.ack)&&pr.ack.length&&(!STANDALONE||p.peer===P2P_PREFIX+G.code))acceptPrizes(pr,now);
+    if(Array.isArray(pr.ea)&&pr.ea.length&&(!STANDALONE||p.peer===P2P_PREFIX+G.code))settleEats(pr);}}
 function processHits(st,arr,now,peer){if(st.hitSeen<0){st.hitSeen=maxSeq(arr);return;}
   for(const h of sortedNew(arr,st.hitSeen)){st.hitSeen=h[0];
     const key=safeKey(h[1]),life=h[2]|0,kind=String(h[3]||'').slice(0,1),f=clamp((h[4]|0)/1000,0,1),ao=safeKey(h[5]),an=cleanName(h[6]),sid=h[7]|0,x=+h[8]||0,y=+h[9]||0;
@@ -7112,14 +7141,66 @@ function processFx(st,arr,now,peer){if(G.round.over)return;
       case 'Q':if(G.rule==='escape'&&G.mode==='host'&&st.info&&st.info.key)escClaim(st.info.key,+e[2]||0,+e[3]||0,st,now);break;}}}
 function ingestHostS(pr){if(pr.rl)G.rule=ruleOf(pr.rl);if(pr.du)duelSync(pr.du);if(Array.isArray(pr.rd))syncRound(pr.rd,performance.now());if(pr.es&&G.rule==='escape')escSync(pr.es);if(!Array.isArray(pr.ev))return;const evs=pr.ev.filter(e=>Array.isArray(e)&&typeof e[0]==='number').slice(-8);
   if(!G.evInit){G.evInit=true;for(const e of evs)if(e[0]>G.lastEv)G.lastEv=e[0];return;}for(const e of evs)processEvent(e);}
+/* Power-ups and gold are exclusive. Queue the original objects on this life: a world
+   update may remove them before the host's receipt arrives. Leave ordinary food predictive. */
+function queuePrize(s,o){
+  const q=s.prizes||(s.prizes=[]);
+  let b=q[q.length-1];
+  if(!b||b.sent||b.items.length>=30){
+    G.prizeSeq=(G.prizeSeq||0)+1;
+    b={round:G.round.id,life:s.life,wire:[G.prizeSeq],items:[]};q.push(b);
+  }
+  // 12-bit world ID, a power-up bit and its type (or the gold amount).
+  b.wire.push([o.id|(o.t===undefined?o.v<<13:4096|(o.t<<13)),o.seen??G.lastWorldT]);
+  b.items.push(o);
+}
+/* One immutable batch per guest in flight. Retry both request and result in ordinary
+   state packets until the guest advances. A zero result also acknowledges a lost race. */
+function judgePrizes(st,pr,id,now){
+  const a=pr.pick,head=st.lastMe;
+  if(!Array.isArray(a)||a.length<2||a.length>31||!Number.isSafeInteger(a[0])||a[0]<1){
+    st.prizeAck=null;return 0;
+  }
+  if(st.prizeAck&&st.prizeAck[1]>=a[0])return 0;
+  let won=0,gold=0;
+  if(head&&head.a&&pr.me&&pr.me.a&&head.l===pr.me.l){
+    for(let i=1;i<a.length;i++){
+      if(!Array.isArray(a[i]))continue;
+      const [code,seen]=a[i];
+      if(!Number.isInteger(code)||code<0||code>0x7ffff||!Number.isSafeInteger(seen)||seen<0||seen>G.lastWorldT)continue;
+      const item=code&4096,key=code&4095,store=item?G.items:G.drops,o=store.get(key);
+      if(!o||Math.round(o.born)>seen||now-o.born<(item?300:350)||Math.hypot(head.x-o.x,head.y-o.y)>1000)continue;
+      if(item?o.t!==(code>>>13):o.c!==GOLD_C||o.v!==(code>>>13))continue;
+      store.delete(key);won|=1<<(i-1);
+      if(!item)gold+=o.v;
+    }
+  }
+  st.prizeAck=[id,a[0],won];return gold;
+}
+function acceptPrizes(pr,now){
+  const s=G.me,b=s&&s.prizes&&s.prizes[0];
+  if(!b||!b.sent||!s.alive||s.life!==b.life||G.round.over||b.round!==G.round.id||pr.ri!==b.round)return;
+  const result=pr.ack.find(a=>Array.isArray(a)&&a[0]===myId&&a[1]===b.wire[0]);
+  if(!result||!Number.isInteger(result[2])||result[2]<0||result[2]>=2**b.items.length)return;
+  s.prizes.shift();
+  for(let i=0;i<b.items.length;i++)if(result[2]&(1<<i)){
+    const o=b.items[i];
+    if(o.t!==undefined)grantItem(s,o.t,now,o.x,o.y);
+    else{s.mass+=1;gainGold(s,o.v);s.lastEat=now;sfx('coin');slurp(o.x,o.y,GOLD_RGB,s,now,7,act(s,'magnet',now));}
+  }
+}
 /* a guest's "I ate this": only within reach of where that guest's head was lately; returns the score it is worth */
-function applyToken(tk,now,who){if(typeof tk!=='string'||tk.length>12)return 0;
+function applyToken(tk,now,who){if(typeof tk!=='string'||tk.length>(tk[0]==='f'?19:12))return 0;
   const reach=(x,y)=>!who||Math.hypot(x-who.x,y-who.y)<=1000;
-  if(tk[0]==='f'){const dot=tk.indexOf('.');if(dot<2)return 0;const slot=parseInt(tk.slice(1,dot),10),gen=parseInt(tk.slice(dot+1),36);
-    if(slot>=0&&slot<FOOD_SLOTS&&foodGen[slot]===gen&&reach(food[slot].x,food[slot].y)){const v=food[slot].v*FOOD_MASS;bumpFood(slot,now);return v;}}
+  if(tk[0]==='f'){const match=/^f(\d{1,5})\.([0-3])(?:\.([0-9a-z]{1,10}))?$/.exec(tk);if(!match)return 0;
+    const slot=+match[1],gen=+match[2];if(slot>=FOOD_SLOTS||foodGen[slot]!==gen)return 0;
+    const f=food[slot],seen=match[3]?parseInt(match[3],36):-1;
+    /* Guest retries can outlive all four generations. Both times refer to the host clock. */
+    if(G.mode==='host'&&(seen<0||seen>G.lastWorldT||seen<=f.after))return 0;
+    if(reach(f.x,f.y)){const v=f.v*FOOD_MASS;bumpFood(slot,now);return v;}}
   else if(tk[0]==='d'){const id=parseInt(tk.slice(1),36),d=G.drops.get(id);
     const own=!!(d&&who&&d.by===who.key);
-    if(d&&now-d.born>=350&&reach(d.x,d.y)&&!(own&&(d.v>2||now-d.born<OWN_CRUMB_MS))){G.drops.delete(id);return own?d.v*OWN_CRUMB_SHARE:d.v;}}
+    if(d&&now-d.born>=350&&reach(d.x,d.y)&&!(own&&(!d.crumb||now-d.born<OWN_CRUMB_MS))){G.drops.delete(id);return own?d.v*OWN_CRUMB_SHARE:d.v;}}
   else if(tk[0]==='i'){const id=parseInt(tk.slice(1),36),it=Number.isFinite(id)?G.items.get(id):null;if(it&&reach(it.x,it.y))G.items.delete(id);}
   return 0;}
 /* the most a guest can honestly have scored this round: everything it ate (as if Grow were always on), its kills and its time
@@ -7127,17 +7208,59 @@ function applyToken(tk,now,who){if(typeof tk!=='string'||tk.length>12)return 0;
 const guestBounds=new Map();
 function guestRound(g){const r=G.code+':'+G.round.id;if(g.ubRound!==r){g.ubRound=r;g.ub=0;g.kills=0;}return g;}
 function guestByKey(k){const g=guestBounds.get(k);return g?guestRound(g):null;}
+/* Ordinary food is predicted immediately. Keep each batch unchanged until its receipt
+   arrives, including when the world page overtakes it. A safe JS integer has room for
+   50 wins. Use arithmetic, since bitwise operators would truncate it to 32 bits. */
+function judgeEats(st,pr,id,now,who){
+  const seq=pr.eid;
+  if(!Number.isSafeInteger(seq)||seq<=0||!Array.isArray(pr.e)||!pr.e.length||pr.e.length>50)return 0;
+  if(st.eatAck&&st.eatAck[1]>=seq)return 0;
+  let won=0,credit=0;
+  for(let i=0;i<pr.e.length;i++){
+    let tk=pr.e[i];
+    if(typeof tk!=='string')continue;
+    if(tk[0]==='d'){
+      const m=/^d([0-9a-z]{1,3})\.([0-9a-z]{1,10})$/.exec(tk);
+      if(!m)continue;
+      const d=G.drops.get(parseInt(m[1],36)),seen=parseInt(m[2],36);
+      if(!d||d.c===GOLD_C||seen>G.lastWorldT||seen<Math.round(d.born))continue;
+      tk='d'+m[1];
+    }else if(tk[0]!=='f')continue;
+    const v=applyToken(tk,now,who);
+    if(v>0){won+=2**i;credit+=v*3;}
+  }
+  st.eatAck=[id,seq,won];return credit;
+}
+function settleEats(pr){
+  const b=G.round.eatBatch,s=G.me;
+  if(!b||G.round.over||pr.ri!==G.round.id)return;
+  const ack=pr.ea.find(a=>Array.isArray(a)&&a[0]===myId&&a[1]===b.seq);
+  if(!ack||!Number.isSafeInteger(ack[2])||ack[2]<0||ack[2]>=2**b.claims.length)return;
+  G.round.eatBatch=null;
+  let count=0,undo=0,undoMass=0;
+  for(let i=0;i<b.claims.length;i++){
+    const c=b.claims[i];
+    if(Math.floor(ack[2]/2**i)%2){count++;continue;}
+    undo+=c.value;
+    if(s&&s.alive&&c.life===s.life)undoMass+=c.value;
+  }
+  if(undoMass)s.mass=Math.max(1,s.mass-undoMass*GROWTH_RATE);
+  if(undo&&scoring()&&G.rule!=='gold'&&G.rule!=='escape'&&G.rule!=='crown')
+    G.sc.set(myKey,Math.max(0,(G.sc.get(myKey)||0)-undo));
+  if(count)missionAdd('eat',count);
+}
 function ingestGuest(peer,pr,id,now){if(G.round.over)return;let g=guests.get(peer);const skin=pr.me?skinOfNet(pr.me.s,pr.me.dz):0;
   const name=cleanName(pr.me?pr.me.n:pr.nm)||t('noname');
   if(!g){g={key:'p'+id,dl:maxSeq(pr.dl),dd:pr.dd&&typeof pr.dd==='object'?pr.dd.i|0:-1};guests.set(peer,g);}
   let gb=guestBounds.get('p'+id);if(!gb){gb={key:'p'+id};guestBounds.set(gb.key,gb);}guestRound(gb);
   const st=streams.get(peer),lm=st&&st.lastMe,who=lm?{key:'p'+id,x:lm.x,y:lm.y}:{key:'p'+id,x:1e9,y:1e9};
-  if(Array.isArray(pr.e))for(const tk of pr.e.slice(0,60))gb.ub+=3*applyToken(tk,now,who);
+  if(st&&(pr.pick||st.prizeAck))gb.ub+=judgePrizes(st,pr,id,now);
+  if(st&&pr.eid)gb.ub+=judgeEats(st,pr,id,now,who);
   /* the golden zone may pay this guest whenever the host sees it inside the zone (its own view decides whether it held it alone) */
   const dtc=gb.at?Math.min(1,(now-gb.at)/1000):0;gb.at=now;const cz=G.controlState&&G.controlState.zone;
   if(scoring()&&cz&&lm&&Math.hypot(lm.x-cz.x,lm.y-cz.y)<=cz.r+80)gb.ub+=CONTROL_SCORE*dtc*1.25;
   for(const d of sortedNew(pr.dl,g.dl)){g.dl=d[0];const P=decPts(d[2]);if(P){const ok=P.every((v,i)=>i&1?true:v*v+P[i+1]*P[i+1]<(R+60)*(R+60));if(!ok)continue;
-      if((+d[1]|0)>0)spawnDeathDrops(P,clamp(+d[1]||1,1,5000),skin,now,d[3]===1?'p'+id:'');
+      if((+d[1]|0)>0)spawnDeathDrops(P,clamp(+d[1]||1,1,5000),skin,now,(d[3]===1||d[3]===2)?'p'+id:'',d[3]===2);
       /* gold a dead guest carried: never more than the host saw it collect */
       if(G.rule==='gold'&&(d[4]|0)>0){const gold=Math.min(d[4]|0,Math.ceil(gb.ub*1.1+40));if(gold>0){spawnGold(P,gold,now);gb.ub=Math.max(0,gb.ub-gold);}}}}
   if(pr.dd&&typeof pr.dd==='object'){const i=pr.dd.i|0;if(i>g.dd){g.dd=i;pushEvent(typeof pr.dd.kn==='string'?pr.dd.kn:'',name,safeKey(pr.dd.k),'p'+id,clamp(pr.dd.p|0,0,1e7));}}}
@@ -7150,17 +7273,17 @@ function applyWorld(pr,now){if(G.mode!=='guest'||(pr.ri|0)<G.round.id)return;
       if(foodGen[i]!==g){setFood(i,g,now);pendFood.delete(i);}}G.worldReady=true;G.worldRound=G.round.id;G.lastWorldT=Number(pr.t);}
   if(typeof pr.d==='string'){const s=pr.d,seen=new Set(),pn=pr.pn|0,pg=pr.pg|0,paged=pn>1&&pn<=8&&pg>=0&&pg<pn,own=new Map();
     if(typeof pr.ow==='string'&&Array.isArray(pr.pk)){const pk=pr.pk.slice(0,8).map(safeKey);
-      for(let i=0;i+3<=pr.ow.length&&i<MAX_DROPS*3;i+=3){const id=d64(pr.ow,i,2),k=pk[B64I[pr.ow.charCodeAt(i+2)]];if(Number.isFinite(id)&&k)own.set(id,k);}}
+      for(let i=0;i+3<=pr.ow.length&&i<MAX_DROPS*3;i+=3){const id=d64(pr.ow,i,2),tag=B64I[pr.ow.charCodeAt(i+2)],by=pk[tag&7];if(Number.isFinite(id)&&tag>=0&&tag<16&&by)own.set(id,{by,crumb:!!(tag&8)});}}
     for(let i=0;i+8<=s.length&&i<MAX_DROPS*8;i+=8){const id=d64(s,i,2),x=d64(s,i+2,2)*PQ-R,y=d64(s,i+4,2)*PQ-R,v=d64(s,i+6,1),c=d64(s,i+7,1);
       if(![id,x,y,v,c].every(Number.isFinite))continue;seen.add(id);
-      const old=G.drops.get(id),by=own.get(id)||'';
-      if(!old||old.x!==x||old.y!==y||(old.by||'')!==by){const o={id,x,y,v:clamp(v,1,35),c,born:now,ph:id*1.7};if(by)o.by=by;G.drops.set(id,o);}}
+      const old=G.drops.get(id),mark=own.get(id),by=mark?mark.by:'',crumb=!!(mark&&mark.crumb);
+      if(!old||old.x!==x||old.y!==y||old.v!==v||old.c!==c||(old.by||'')!==by||!!old.crumb!==crumb){if(old)pendDrop.delete(id);const o={id,x,y,v:clamp(v,1,35),c,born:now,seen:Number(pr.t),crumb,ph:id*1.7};if(by)o.by=by;G.drops.set(id,o);}}
     /* a page only speaks for the orbs whose id falls on that page */
     for(const id of G.drops.keys())if((!paged||id%pn===pg)&&!seen.has(id)){G.drops.delete(id);pendDrop.delete(id);}}
   if(typeof pr.it==='string'){const s=pr.it,seen=new Set();
     for(let i=0;i+7<=s.length&&i<MAX_ITEMS*2*7;i+=7){const id=d64(s,i,2),x=d64(s,i+2,2)*PQ-R,y=d64(s,i+4,2)*PQ-R,t=d64(s,i+6,1);
       if(![id,x,y,t].every(Number.isFinite)||t<0||t>=ITEMS.length)continue;seen.add(id);const old=G.items.get(id);
-      if(!old||old.x!==x||old.y!==y||old.t!==t)G.items.set(id,{id,x,y,t,born:old?old.born:now});}
+      if(!old||old.x!==x||old.y!==y||old.t!==t){if(old)pendItem.delete(id);G.items.set(id,{id,x,y,t,born:now,seen:Number(pr.t)});}}
     for(const id of G.items.keys())if(!seen.has(id)){G.items.delete(id);pendItem.delete(id);}}resumeGuestRound(now);}
 
 function onRoomPeers(ch){const now=performance.now();
@@ -7177,13 +7300,22 @@ function leaveRooms(){for(const u of unsubs){try{u();}catch(e){}}unsubs=[];
 
 /* outgoing lists keep recent entries long enough to survive a dropped update */
 function pruneOut(now){if(G.outHits.length)G.outHits=G.outHits.filter(h=>now-h.t<2000);if(G.outFx.length)G.outFx=G.outFx.filter(f=>now-f.t<1200);
-  if(G.outDl.length)G.outDl=G.outDl.filter(d=>now-d.t<3000);if(myEats.length)myEats=myEats.filter(e=>now-e.t<3000).slice(-50);}
+  if(G.outDl.length)G.outDl=G.outDl.filter(d=>now-d.t<3000);}
 function dlList(){const out=[];let bytes=0;for(let i=G.outDl.length-1;i>=0;i--){const d=G.outDl[i],sz=d.p.length+24;if(bytes+sz>1100)break;bytes+=sz;
-  const e=[d.seq,d.m,d.p];if(d.o||d.g)e.push(d.o?1:0);if(d.g)e.push(d.g);out.unshift(e);}return out;}
+  const e=[d.seq,d.m,d.p];if(d.o||d.g)e.push(d.o||0);if(d.g)e.push(d.g);out.unshift(e);}return out;}
 /* the host sends full outlines only for bots near some guest; the leaderboard leaders get a head position,
    and every other bot is a 10-character summary (index, size flag, rough position, ranking value) */
 const NEAR_R=2400,TOP_BRIEF=6,FB_W=10,FB_Q=8;
 function sendS(now){const me=G.me,host=G.mode==='host';
+  if(!host&&!G.round.over&&!G.round.eatBatch&&myEats.length){
+    G.eatSeq=(G.eatSeq||0)+1;
+    const claims=myEats.splice(0,50);
+    G.round.eatBatch={seq:G.eatSeq,claims,wire:claims.map(e=>e.seen==null?e.k:e.k+'.'+e.seen.toString(36))};
+  }
+  const eats=G.round.eatBatch,ea=[],ack=[],batch=!host&&me&&me.alive&&me.prizes&&me.prizes[0];
+  let pick=null;
+  if(host){for(const st of streams.values()){if(st.prizeAck)ack.push(st.prizeAck);if(st.eatAck)ea.push(st.eatAck);}}
+  else if(batch&&batch.round===G.round.id&&batch.life===me.life&&!G.round.over){batch.sent=true;pick=batch.wire;}
   const vp=(!me||!me.alive)&&G.mode!=='demo'&&Number.isFinite(cam.x)&&Number.isFinite(cam.y)&&Math.hypot(cam.x,cam.y)<=R?[cam.x,cam.y]:null;
   const hx=G.outHits.slice(-8).map(h=>[h.seq].concat(h.a)),fxl=G.outFx.slice(-10).map(f=>[f.seq].concat(f.a));
   const mn=G.mines.slice(-12).map(m=>[m.id,Math.round(m.x),Math.round(m.y),host?m.owner:0,now>=m.arm?1:0]);
@@ -7191,18 +7323,18 @@ function sendS(now){const me=G.me,host=G.mode==='host';
   for(const st of streams.values())if(st.eye)eyes.push(st.eye);
   const eyeD2=s=>{let m=Infinity;for(const e of eyes){const dx=s.x-e[0],dy=s.y-e[1],d=dx*dx+dy*dy;if(d<m)m=d;}return m;};
   const timed=!!G.round.end,valOf=s=>timed?(G.sc.get(s.key)||0):s.mass;
-  const summary=b=>e64(+b.key.slice(1),2)+e64(b.mass>=100?1:0,1)+e64(clamp((b.x+R)/FB_Q,0,4095),2)+e64(clamp((b.y+R)/FB_Q,0,4095),2)+e64(clamp(valOf(b),0,262143),3);
+  const summary=b=>e64(+b.key.slice(1),2)+e64(b.mass>=100&&!(b.fl&(F.ghost|F.hide))?1:0,1)+e64(clamp((b.x+R)/FB_Q,0,4095),2)+e64(clamp((b.y+R)/FB_Q,0,4095),2)+e64(clamp(valOf(b),0,262143),3);
   if(host&&!G.round.over){const alive=G.bots.filter(b=>b.alive),top=new Set(alive.slice().sort((a,b)=>valOf(b)-valOf(a)).slice(0,TOP_BRIEF));
     for(const b of alive){if(eyeD2(b)<NEAR_R*NEAR_R)full.push(b);else if(top.has(b))brief.push(b);else fb+=summary(b);}}
   let pts=G.botPts,o=null,bytes=0;
   for(let k=0;k<BOT_COUNT+16;k++){
     o={r:host?'h':'g',ri:G.round.id,id:myId,t:Math.round(now),nm:prof.name,me:me?netOf(me,ME_PTS):null,vp,os:full.map(s=>netOf(s,pts)).concat(clones.map(s=>netOf(s,Math.min(pts,16))),brief.map(s=>netOf(s,1))),hx,fx:k<6?fxl:fxl.slice(-4),mn};
     /* presence updates are merged, so the host always sends fb (even empty) or an old list would linger */
-    if(host)o.fb=fb;
+    if(host){o.fb=fb;o.ack=ack;o.ea=ea;}else o.pick=pick;
     o.st=[G.round.id,Math.round(G.sc.get(myKey)||0),G.rs.kills,G.rs.deaths,Math.floor(G.rs.best)];o.ck=KFX_ID[prof.kfx]|0;o.em=G.myEmo&&now-G.myEmo.t<3000?[G.myEmo.seq,G.myEmo.i]:null;
     if(host){if(G.rule==='crown'&&G.relay)o.cr=crownPack();o.sd=G.seed;o.mp=G.map;o.rl=G.rule;if(G.rule==='team')o.ts=G.teamSc.map(v=>Math.round(v));if(G.rule==='duel'&&G.duel)o.du=duelPack();if(G.rule==='escape'&&G.esc)o.es=escPack(now);o.ev=G.events.slice(-6);o.rd=[G.round.id,G.round.end?Math.max(0,Math.round(G.round.end-now)):-1,G.round.over?1:0,G.roomDur||0];
       if(G.round.over&&G.round.rows)o.rd.push([G.round.total,G.round.rows.filter(r=>r.rank<=5||r.key[0]==='p').map(r=>[r.key,r.name,netSkin(r.skin),r.score,r.kills,r.alive?1:0,r.rank])]);
-    }else{o.e=myEats.map(e=>e.k);o.dl=dlList();o.dd=G.dd;}
+    }else{o.e=eats?eats.wire:[];o.eid=eats?eats.seq:0;o.dl=dlList();o.dd=G.dd;}
     bytes=utf8len(JSON.stringify(o));if(bytes<=PRES_LIMIT)break;
     /* too big: first send fewer outline points, then turn the bots farthest from any guest into summaries */
     if(pts>8)pts=Math.max(8,pts-4);
@@ -7220,11 +7352,15 @@ function sendWorld(now){let fg='';for(let i=0;i<FOOD_SLOTS;i+=3)fg+=B64[(foodGen
   let it='';for(const x of G.items.values())it+=e64(x.id,2)+qpos(x.x)+qpos(x.y)+B64[x.t];
   const pg=G.wPage=((G.wPage|0)+1)%WORLD_PAGES,pk=[];let d='',ow='';
   for(const x of G.drops.values()){if(x.id%WORLD_PAGES!==pg)continue;d+=e64(x.id,2)+qpos(x.x)+qpos(x.y)+B64[clamp(x.v,1,35)]+B64[clamp(x.c,0,63)];
-    /* a player's own trail and revive orbs are marked, so that player's phone does not eat them back */
-    if(x.by&&x.by[0]==='p'){let i=pk.indexOf(x.by);if(i<0&&pk.length<8){pk.push(x.by);i=pk.length-1;}if(i>=0)ow+=e64(x.id,2)+B64[i];}}
-  const sig=fg+'|'+it+'|'+d+'|'+ow;if(!G.wSig)G.wSig=[];if(!G.wAt)G.wAt=[];
-  if(G.wSig[pg]===sig&&now-(G.wAt[pg]||0)<2000)return;G.wSig[pg]=sig;G.wAt[pg]=now;
-  RW.presence({r:'h',ri:G.round.id,sd:G.seed,mp:G.map,fg,it,pg,pn:WORLD_PAGES,d,ow,pk,t:Math.round(now)}).catch(()=>{});}
+    /* Three bits identify the owner. Bit 3 marks recoverable boost crumbs. */
+    if(x.by&&x.by[0]==='p'){let i=pk.indexOf(x.by);if(i<0&&pk.length<8){pk.push(x.by);i=pk.length-1;}if(i>=0)ow+=e64(x.id,2)+B64[i|(x.crumb?8:0)];}}
+  const sig=fg+'|'+it+'|'+d+'|'+ow+'|'+pk.join(',');if(!G.wSig)G.wSig=[];if(!G.wAt)G.wAt=[];
+  /* Food and items describe the entire world, not just this drop page. A generation that
+     wrapped back to this page's old value can still differ from the last snapshot sent. */
+  if(G.wSig[pg]===sig&&G.lastFg===fg&&G.lastIt===it&&now-(G.wAt[pg]||0)<2000)return;
+  G.lastFg=fg;G.lastIt=it;G.wSig[pg]=sig;G.wAt[pg]=now;
+  G.lastWorldT=Math.round(now);
+  RW.presence({r:'h',ri:G.round.id,sd:G.seed,mp:G.map,fg,it,pg,pn:WORLD_PAGES,d,ow,pk,t:G.lastWorldT}).catch(()=>{});}
 
 /* ================= standalone build: phone-to-phone rooms over WebRTC (PeerJS) =================
    Mimics the small part of the claude.ai room API the game uses (join, presence, onPeers, peers,
@@ -7559,6 +7695,10 @@ function tileCanvas(id){
     scatter(78,16,i=>{for(let j=-1;j<=1;j++)oval(j*4,0,1.8,6,-j*.39,i%2?'#226f535c':'#a4e4696b');});
     scatter(11,11,()=>bloom(6,'#d2ed9180','#ffd754b8'));
   }
+  // Keep the temporary floor quiet too, including when a phone cannot decode the painting.
+  // Composite once per cached texture, never on the UI or the completed game frame.
+  g.save();g.globalCompositeOperation='saturation';g.fillStyle='rgba(128,128,128,.42)';g.fillRect(0,0,sz,sz);
+  g.globalCompositeOperation='source-over';g.fillStyle='rgba(91,105,126,.13)';g.fillRect(0,0,sz,sz);g.restore();
   return tileCache[id]={c,em};
 }
 
@@ -7657,14 +7797,20 @@ const FIELD_ART={
   dunes:'island/field-dunes.webp',
   neon:'island/field-neon.webp'
 };
-// Width on the ground, exposure, atmosphere colour, moving light, texture seam layout.
+// Width, exposure, haze colour, animated light, seam layout, chroma, contrast, midtone.
+// Keep the illustration behind the pieces. Night scenes retain a darker black point.
 const FIELD_STYLE={
-  hive:  [1020,.91,0x4974ae,0,1], ice:   [1090,.94,0x3266ad,1,0],
-  lava:  [1040,1.0,0x371d53,2,0], candy: [1120,.96,0x925392,3,0],
-  space: [1290,1.0,0x171b4c,4,0], jungle:[1060,.91,0x146478,1,0],
-  ruins: [1070,.96,0x6a70a2,1,3], sakura:[1100,.94,0x8f5f9b,1,0],
-  reef:  [1020,.93,0x075fa6,5,0], dunes: [1050,.94,0xbd6958,3,0],
-  neon:  [1080,.94,0x271563,6,2]
+  hive:  [1020,.91,0x4974ae,0,1,.54,.72,.46],
+  ice:   [1090,.94,0x3266ad,1,0,.57,.76,.43],
+  lava:  [1040,1.0,0x371d53,2,0,.58,.73,.25],
+  candy: [1120,.94,0x925392,3,0,.54,.67,.50],
+  space: [1290,1.0,0x171b4c,4,0,.57,.71,.16],
+  jungle:[1060,.91,0x146478,1,0,.53,.68,.42],
+  ruins: [1070,.93,0x6a70a2,1,3,.63,.72,.49],
+  sakura:[1100,.94,0x8f5f9b,1,0,.56,.67,.47],
+  reef:  [1020,.93,0x075fa6,5,0,.51,.67,.43],
+  dunes: [1050,.94,0xbd6958,3,0,.50,.68,.48],
+  neon:  [1080,.94,0x271563,6,2,.48,.61,.21]
 };
 let fieldRequest=null,fieldPass=null;
 function loadField(id){
@@ -7691,6 +7837,7 @@ uniform sampler2D painting;
 uniform vec4 framing;
 uniform vec4 lighting;
 uniform vec3 mist;
+uniform vec3 grade;
 uniform vec2 centre;
 uniform float beyond;
 varying vec2 ground;
@@ -7769,19 +7916,20 @@ void main(){
   }
   vec2 d=ground-centre;
   float lens=1.-smoothstep(50.,320.,length(d));
-  // Printed artwork already contains its own key light. Lift the shadows a little,
-  // and lower fine contrast under the head so food and hazard outlines remain legible.
-  vec3 light=rgb*(.98+.04*glint)+rays;
-  light=mix(light,mist,.09+.15*lens);
-  light*=lighting.y;
-  light=mix(light,light*vec3(.46,.51,.65)+mist*.06,beyond);
+  // Grade the ground in this pass. A bounded highlight range leaves white and gold
+  // for pickups and danger stripes even when the player crosses a painted light.
+  vec3 lit=mix(rgb*(.99+.02*glint)+.42*rays,mist,.08+.055*lens)*lighting.y;
+  float luma=dot(lit,vec3(.2126,.7152,.0722));
+  float tone=mix(grade.z,luma,grade.y-.065*lens);
+  vec3 light=vec3(tone)+(lit-vec3(luma))*(grade.x-.04*lens);
+  light=mix(light,light*vec3(.46,.51,.65)+mist*.035,beyond);
   gl_FragColor=vec4(light,1.);
 }`;
 function paintFloor(id,image){
-  const [width,gain,shade,style,layout]=FIELD_STYLE[id];
+  const [width,gain,shade,style,layout,chroma,contrast,midtone]=FIELD_STYLE[id];
   if(!fieldPass){
     const values={painting:{value:null},framing:{value:new THREE.Vector4()},lighting:{value:new THREE.Vector4()},
-      centre:{value:new THREE.Vector2()},mist:{value:new THREE.Color()}};
+      centre:{value:new THREE.Vector2()},mist:{value:new THREE.Color()},grade:{value:new THREE.Vector3()}};
     const material=val=>new THREE.ShaderMaterial({uniforms:{...values,beyond:{value:val}},
       vertexShader:FIELD_VERTEX,fragmentShader:FIELD_FRAGMENT});
     fieldPass={values,inside:material(0),outside:material(1),id:null};
@@ -7798,6 +7946,7 @@ function paintFloor(id,image){
   const phase=mulberry32(G.seed^0x1cf832a7);
   u.framing.value.set(1/width,1/span,phase(),phase());
   u.lighting.value.set(0,gain,style,layout);u.mist.value.setHex(shade);
+  u.grade.value.set(chroma,contrast,midtone);
   pass.motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   arenaMesh.material=pass.inside;
   outsideMesh.material=pass.outside;
@@ -7888,7 +8037,7 @@ R3.setMap=function(mi,obs){const th=THEMES[MAPS[mi].id];
   /* A diffuse floor keeps the camera-facing side readable and avoids specular washout under food. */
   groundMat.color.multiplyScalar(.80);
   groundMat.userData.ownTextures=1;
-  if(tc.em){const em=canvasTex(tc.em,true);em.repeat.set(rep,rep);groundMat.emissiveMap=em;groundMat.emissive=new THREE.Color(0xffffff);groundMat.emissiveIntensity=MAPS[mi].id==='lava' ? .47 : MAPS[mi].id==='neon' ? .68 : .55;}
+  if(tc.em){const em=canvasTex(tc.em,true);em.repeat.set(rep,rep);groundMat.emissiveMap=em;groundMat.emissive=new THREE.Color(0xffffff);groundMat.emissiveIntensity=MAPS[mi].id==='lava' ? .29 : MAPS[mi].id==='neon' ? .4 : .33;}
   arenaMesh=new THREE.Mesh(new THREE.CircleGeometry(R,360),groundMat);arenaMesh.rotation.x=-Math.PI/2;arenaMesh.renderOrder=0;worldGroup.add(arenaMesh);
   const outCol=new THREE.Color(th.bg).lerp(new THREE.Color(0x526c94),.55);
   /* Reuse the floor atlas below the wall, scaled to match the playable surface. */
@@ -7979,11 +8128,11 @@ function buildObstacle(o){
       /* The dashed safety line sits on radius one. Keeping it in the solid's geometry makes
          a damaging trunk or outcrop stand out from similar painted scenery at no extra draw cost. */
       function hazard(){
-        const base=ring([0,.018,0],1.075,16),inside=ring([0,.035,0],.945,16),outside=ring([0,.035,0],1.055,16);
-        cap([0,.018,0],base,0x561a39,0x33142a);
+        const base=ring([0,.018,0],1.135,16),inside=ring([0,.035,0],.915,16),outside=ring([0,.035,0],1.085,16);
+        cap([0,.018,0],base,0x34203d,0x21172f);
         for(let k=0;k<16;k+=2){
-          tri(inside[k],outside[k],outside[k+1],0xff7817,0xffe856,0xffeb77);
-          tri(inside[k],outside[k+1],inside[k+1],0xff7817,0xffe856,0xff8e26);
+          tri(inside[k],outside[k],outside[k+1],0xff9c27,0xffe46a,0xffed83);
+          tri(inside[k],outside[k+1],inside[k+1],0xff9c27,0xffed83,0xffae31);
         }
       }
       function cloud(x,y,z,w,h,d,shade,main,bright,n=7){
@@ -8047,8 +8196,8 @@ function buildObstacle(o){
           p.fillStyle=gr;p.beginPath();p.arc(0,0,126,0,TAU);p.fill();
         };
         if(kind==='current'){
-          disk(['#075aa6b8','#038ad9cf','#00cbe1bd','#08ffdecb','#aeffffbd']);
-          arc(124,6,'#0356a1');arc(122,5,'#e3ffff');arc(115,2,'#07a2ce');
+          disk(['#155284dc','#146f9de6','#299cb7db','#48c9ccdb','#a0e3e3df']);
+          arc(123,8,'#113d67');arc(119,4,'#e3ffff');arc(115,2,'#258ea9');
           for(let i=0;i<15;i++){const a=i*TAU/15;arc(110+i%3,2+i%3,'#e3ffffbb',a,a+.17);}
           for(const side of [-1,1]){
             for(let k=0;k<4;k++){
@@ -8064,8 +8213,8 @@ function buildObstacle(o){
             path([[x+1,-34],[x+15,-34],[x+41,-3]],'#ffffff',4);
           }
         }else if(kind==='sand'){
-          disk(['#713021ea','#a94115df','#d77527e0','#ffb446dc','#ffde7ceb']);
-          arc(123,6,'#ae5524c4');arc(118,3,'#fff8b6bb');
+          disk(['#51273bf2','#893d2ef0','#bb6336eb','#d18a4dec','#e6b26aec']);
+          arc(123,8,'#50223a');arc(118,4,'#ffe9a6');
           for(let k=0;k<4;k++){
             const ridge=[];
             for(let i=0;i<68;i++){const a=i*.053,d=7+i*1.59;ridge.push([cs(a)*d,sn(a)*d]);}
@@ -8075,7 +8224,7 @@ function buildObstacle(o){
           for(let k=0;k<22;k++){arc(118,4,'#ffefad',0,.135);arc(103-(k%5)*6,2.4,'#fff1a9b0',.1,.15);p.rotate(TAU/22);}
           arc(10,6,'#913516bc');arc(5,10,'#7d331dbc');
         }else{
-          disk(['#7d359efb','#362177fe','#17255cfe','#098dc8fe','#210c52fe']);
+          disk(['#694785fb','#403577fe','#222e58fe','#25769afe','#211c49fe']);
           arc(123,7,'#120533');arc(119,5,'#f474ff');arc(116,2,'#fffaff');
           arc(94,9,'#152057');arc(92,3,'#46fbff');
           for(let k=0;k<12;k++){
@@ -8225,11 +8374,11 @@ function buildObstacle(o){
   }else if(o.type==='lava'){
     if(!lavaTex){
       lavaTex=texture(256,p=>{
-        p.fillStyle='#ff4113';p.fillRect(0,0,256,256);
+        p.fillStyle='#dc472a';p.fillRect(0,0,256,256);
         for(let i=-2;i<=10;i++){
           const pts=[];for(let k=0;k<=64;k++){const a=k*TAU/64;
             pts.push([k*4,i*32+13*sn(a*2+i*TAU/8)+6*cs(4*a-i*TAU/4)+7*sn(a*3)]);}
-          for(const [w,c] of [[23,'#e22e0a'],[15,'#ff6b04'],[10,'#ffad03'],[4,'#fff13b']]){
+          for(const [w,c] of [[23,'#ae3026'],[15,'#e55726'],[10,'#f79432'],[4,'#ffda76']]){
             p.lineWidth=w;p.strokeStyle=c;p.beginPath();p.moveTo(...pts[0]);
             for(let j=1;j<pts.length;j++)p.lineTo(...pts[j]);p.stroke();}
         }
@@ -8237,7 +8386,7 @@ function buildObstacle(o){
         for(let i=0;i<49;i++){
           const x=rng()*256,y=rng()*256,d=rng()*8+1;
           wrapDraw(256,(dx,dy)=>{p.beginPath();p.arc(x+dx,y+dy,d,0,TAU);p.fillStyle='#ff5b1bba';p.fill();
-            p.lineWidth=2;p.strokeStyle='#ffe72f';p.stroke();});
+            p.lineWidth=2;p.strokeStyle='#ffda76';p.stroke();});
         }
       });
       lavaTex.wrapS=lavaTex.wrapT=THREE.RepeatWrapping;
@@ -8338,8 +8487,8 @@ function buildObstacle(o){
         p.translate(128,128);
         const edge=(d,w,col,a=0,b=TAU)=>{p.beginPath();p.arc(0,0,d,a,b);p.lineWidth=w;p.strokeStyle=col;p.stroke();};
         edge(119,15,'#8a74ff39');edge(125,2,'#ab9fff9e');
-        const core=128/o.meta.grav;edge(core,7,'#37163a');
-        for(let k=0;k<8;k++)edge(core,4,'#ffbf38',k*TAU/8,k*TAU/8+.34);
+        const core=128/o.meta.grav;edge(core,11,'#21172f');
+        for(let k=0;k<8;k++)edge(core,6,'#ffda5a',k*TAU/8,k*TAU/8+.34);
       });
       return new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false});
     }));
@@ -9243,10 +9392,12 @@ function drawOverlay(now){const g=octx,dpr=Math.min(2,window.devicePixelRatio||1
   const me=G.me&&G.me.alive&&G.mode!=='demo'?G.me:null;
   drawTideGear(g,me,now);
   if(me&&me.weapon){const id=ITEMS[me.weapon.t].id;
-    if(id==='arrow'||id==='freeze'){const a=proj(me.x+Math.cos(me.angle)*(me.r+10),20,me.y+Math.sin(me.angle)*(me.r+10)),b=proj(me.x+Math.cos(me.angle)*640,20,me.y+Math.sin(me.angle)*640);
-      g.save();g.setLineDash([8,10]);g.lineDashOffset=-now*0.04;g.lineWidth=2.5;g.strokeStyle=id==='arrow'?'rgba(255,200,140,.55)':'rgba(150,240,255,.6)';
+    if(id==='arrow'||id==='freeze'||id==='venom'){
+      const ang=shotHeading(me,id==='arrow'?'a':id==='freeze'?'f':'v'),dx=Math.cos(ang),dy=Math.sin(ang);
+      const a=proj(me.x+dx*(me.r+6),22,me.y+dy*(me.r+6)),b=proj(me.x+dx*640,22,me.y+dy*640);
+      g.save();g.setLineDash([8,10]);g.lineDashOffset=-now*0.04;g.lineWidth=2.5;g.strokeStyle=id==='arrow'?'rgba(255,205,148,.73)':id==='venom'?'rgba(190,255,117,.73)':'rgba(159,241,255,.73)';
       g.beginPath();g.moveTo(a.sx,a.sy);g.lineTo(b.sx,b.sy);g.stroke();g.setLineDash([]);g.beginPath();g.arc(b.sx,b.sy,5,0,TAU);g.stroke();g.restore();}
-    else if(id==='zap'){const t=nearestEnemy(me,760,true,false);if(t){const p=proj(t.x,t.r,t.y),q=proj(t.x+t.r*1.8,t.r,t.y),rr=Math.max(18,Math.abs(q.sx-p.sx));
+    else if(id==='zap'){const t=nearestEnemy(me,WEAPON_BALANCE.zapRange,true,false);if(t){const p=proj(t.x,t.r,t.y),q=proj(t.x+t.r*1.8,t.r,t.y),rr=Math.max(18,Math.abs(q.sx-p.sx));
       g.save();g.translate(p.sx,p.sy);g.rotate(now*0.003);g.strokeStyle='rgba(255,240,77,.9)';g.lineWidth=2.5;g.setLineDash([10,7]);g.beginPath();g.arc(0,0,rr,0,TAU);g.stroke();
       g.setLineDash([]);for(let k=0;k<4;k++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(rr+4,0);g.lineTo(rr+12,0);g.stroke();}g.restore();}}}
   if(me){let ri=0;for(const k of ['giant','shield']){const d=ITEMS[IT[k]],left=(me.bf[k]||0)-now;if(left<=0)continue;
@@ -9268,7 +9419,7 @@ function drawOverlay(now){const g=octx,dpr=Math.min(2,window.devicePixelRatio||1
   for(const f of G.floats){const q=(now-f.t0)/1100,p=proj(f.x,50+q*70,f.y);if(!p.ok)continue;g.globalAlpha=q<0.75?1:(1-q)*4;
     g.font='900 '+(18+(q<0.15?(0.15-q)*40:0))+'px '+DISPLAY_FONT;g.lineWidth=4;g.strokeStyle='rgba(10,10,20,.75)';g.strokeText(f.text,p.sx,p.sy);g.fillStyle=f.col;g.fillText(f.text,p.sx,p.sy);}
   g.globalAlpha=1;if(G.rule==='crown')drawRelayMarker(g,now);drawObjective(g,now,me);
-  if(me)for(const s of all){if(s.kind!=='p'||s===G.me||!s.alive||(s.fl&F.ghost))continue;const p=proj(s.x,10,s.y);
+  if(me)for(const s of all){if(s.kind!=='p'||s===G.me||!s.alive||(s.fl&(F.ghost|F.hide)))continue;const p=proj(s.x,10,s.y);
     if(p.ok&&p.sx>0&&p.sx<VW&&p.sy>0&&p.sy<VH)continue;const c=proj(me.x,10,me.y),ang=Math.atan2(p.sy-c.sy,p.sx-c.sx),mx=VW/2-40,my=Math.sin(ang)>0?VH/2-160:VH/2-110;
     const tt=Math.min(Math.abs(mx/(Math.cos(ang)||1e-6)),Math.abs(my/(Math.sin(ang)||1e-6))),ax=VW/2+Math.cos(ang)*tt,ay=VH/2+Math.sin(ang)*tt;
     g.save();g.translate(ax,ay);g.rotate(ang);g.fillStyle=skinCss(SKINS[s.skin]);g.strokeStyle='rgba(5,8,16,.7)';g.lineWidth=3;
@@ -10927,12 +11078,12 @@ function drawMini(){if(hud.hidden)return;const s=mini.width,g=mctx,c=s/2,k=(c-7)
     g.globalAlpha=local?1:.42;g.fillStyle=ITEMS[it.t].color;g.fillRect(c+it.x*k-r,c+it.y*k-r,r*2,r*2);
   }
   g.globalAlpha=1;
-  if(G.rule==='gold'){g.fillStyle='#ffd23f';for(const d of G.drops.values())if(d.c===GOLD_C)g.fillRect(c+d.x*k-1.5,c+d.y*k-1.5,3,3);
+  if(G.rule==='gold'){g.fillStyle='#ffd23f';for(const d of G.drops.values())if(d.c===GOLD_C&&(G.auth||!pendDrop.has(d.id)))g.fillRect(c+d.x*k-1.5,c+d.y*k-1.5,3,3);
     const now=performance.now();for(const v of G.veins||[]){if(v.n<3)continue;const q=((now-v.t)%1200)/1200;g.strokeStyle='rgba(255,210,60,'+(1-q).toFixed(2)+')';g.lineWidth=2.5;g.beginPath();g.arc(c+v.x*k,c+v.y*k,4+q*12,0,TAU);g.stroke();}}
   const team=G.rule==='team';
-  for(const o of all){if(!o.alive||o===G.me||o.kind==='c')continue;const king=o.key===G.king;
+  for(const o of all){if(!o.alive||o===G.me||o.kind==='c'||(o.fl&(F.ghost|F.hide)))continue;const king=o.key===G.king;
     if(o.isBot){const hunt=G.rule==='escape'&&escSideKey(o.key)==='c';if(o.mass<100&&!king&&!team&&!hunt)continue;g.fillStyle=hunt?'#ff4d4d':king?'#ffd23f':team?TEAM_COL[teamOf(o)]:'rgba(230,236,255,.35)';g.beginPath();g.arc(c+o.x*k,c+o.y*k,hunt?4.5:king?6:team?2.6:3.5,0,TAU);g.fill();}
-    else if(!(o.fl&F.ghost)){g.fillStyle=skinCss(SKINS[o.skin]);g.beginPath();g.arc(c+o.x*k,c+o.y*k,7,0,TAU);g.fill();}
+    else{g.fillStyle=skinCss(SKINS[o.skin]);g.beginPath();g.arc(c+o.x*k,c+o.y*k,7,0,TAU);g.fill();}
     if(king){g.lineWidth=2.5;g.strokeStyle='#ffd23f';g.beginPath();g.arc(c+o.x*k,c+o.y*k,10,0,TAU);g.stroke();}}
   const far=hostFar();if(far){g.fillStyle='rgba(230,236,255,.35)';for(const f of far){if(!f.big)continue;g.beginPath();g.arc(c+f.x*k,c+f.y*k,3.5,0,TAU);g.fill();}}
   if(G.rule==='crown'&&G.relay){
@@ -11025,10 +11176,9 @@ function upkeep(now){
   if(G.rule==='team'&&G.auth&&!G.round.over){const ts=[0,0];for(const [k,v] of G.sc)ts[teamOfKey(k)]+=v;
     for(const st of streams.values()){const inf=st.info;if(!inf||!inf.st||inf.st[0]!==G.round.id)continue;const g=G.mode==='host'?guestByKey(inf.key):null;
       ts[0]+=g?Math.min(inf.st[1]|0,Math.ceil(g.ub*1.1+40)):(inf.st[1]|0);}G.teamSc=ts;}
+  /* Only applyWorld or a reset can replace a consumed object on guests. Expiring pending
+     IDs on a timer would let a frozen world pay for the same pickup over and over. */
   if(G.auth)hostUpkeep(now);
-  /* something this guest already ate stays eaten until the host's world drops it; only a very old claim is forgotten,
-     so a late or missing world packet can never pay out the same orb twice */
-  else{for(const [i,p] of pendFood)if(now-p.t>30000)pendFood.delete(i);for(const [id,tm] of pendDrop)if(now-tm>30000)pendDrop.delete(id);for(const [id,tm] of pendItem)if(now-tm>30000)pendItem.delete(id);}
   if(G.mode==='guest'&&RS&&hostPeer){if(RS.peers().some(p=>p.peer===hostPeer))G.hostSeenAt=now;
     const bye=STANDALONE&&P2P.hostLeft();
     /* this phone lost the room (the host did not close it): try once to get straight back in */
@@ -11645,7 +11795,7 @@ paintCloud();
 /* ================= anonymous play statistics =================
    Only sent when the page has an account server, and players can turn it off in the account sheet.
    A random device id (not the account token), a session id, and small events like "match started" or "died to lava". */
-const GAME_VER='31';
+const GAME_VER='32';
 const PLATFORM=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''))?'ios':/Android/.test(navigator.userAgent)?'android':'desktop';
 const STATS=(()=>{let dev=store.get('ssld-dev','');if(typeof dev!=='string'||!/^[a-z0-9]{12,24}$/.test(dev)){dev=(Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10)).replace(/[^a-z0-9]/g,'').slice(0,16).padEnd(12,'0');store.set('ssld-dev',dev);}
   return {dev,sid:(Math.random().toString(36).slice(2,12)+'000000').slice(0,10),q:[],on:CLOUD&&store.get('ssld-stats',true)!==false,perf:null};})();
