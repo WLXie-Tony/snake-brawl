@@ -4793,12 +4793,12 @@ Object.assign(I18N.ja,{"item.surf":"波乗り貝","item.surf.d":"12秒間、0.8�
 Object.assign(I18N.ko,{"item.surf":"파도 조개","item.surf.d":"12초 동안 0.8초 가속한 뒤 손을 떼면 1초간 보호막과 2.5초간 자석 효과가 생겨요. 재사용 대기 시간은 4초예요.","item.fork":"제비 칼날","item.fork.d":"좌우로 퍼지는 칼날을 2번 쏴요. 한 발마다 길이가 14% 줄어요. 가운데는 비니 양옆 선으로 조준하세요.","item.bell":"밀물 종","item.bell.d":"앞쪽 원이 0.9초 뒤 울리면 안에 있는 적은 0.5초, 가속 중이면 1.8초 기절해요. 가속을 풀거나 충격파로 없애세요.","surfReady":"손을 떼서 보호막 발동!","surfFire":"보호막 + 자석","forkHint":"양옆 선으로 조준하세요","surfHint":"0.8초 가속 후 손을 떼세요","bellHint":"달리는 적 앞에 놓으세요","bellBrake":"가속을 풀어요!","hurt.k":"제비 칼날에 맞았어요","hurtN.k":"{n}의 제비 칼날에 맞았어요","hurt.l":"밀물 종에 기절했어요","hurtN.l":"{n}의 밀물 종에 기절했어요","tip.wk":"칼날은 좌우로 퍼져요. 거리를 벌려 가운데로 지나가거나 충격파로 없애세요."});
 /* Arena atlas and field guide */
 for(const [lang,starterHelp] of Object.entries({
-  zh:'单人玩「道具狂欢」时，选下面三张新地图，可带对应装备开局。',
-  en:'Play Frenzy solo and choose one of the first three maps to start with its featured item.',
-  es:'En Frenesí individual, elige uno de los tres primeros mapas para empezar con su objeto.',
-  pt:'No Frenesi solo, escolha um dos três primeiros mapas para começar com o item em destaque.',
-  ja:'ひとりで「フィーバー」を遊ぶときは、最初の3マップから選ぶと対応アイテムを持ってスタート。',
-  ko:'혼자 아이템전을 플레이할 때 첫 세 맵 중 하나를 선택하면 해당 아이템으로 시작해요.'
+  zh:'单人「道具狂欢」首次手选下方三张地图时，各送一次特色装备。再来一局或重新出生时，武器随机轮换。',
+  en:'In solo Frenzy, each of the first three maps gives its featured item the first time you pick it. Replays and respawns shuffle weapons.',
+  es:'En Frenesí individual, cada uno de los tres primeros mapas te da su objeto la primera vez que lo eliges. Al repetir o reaparecer, el arma cambia al azar.',
+  pt:'No Frenesi solo, cada um dos três primeiros mapas dá seu item na primeira vez que você o escolhe. Ao jogar de novo ou renascer, a arma muda aleatoriamente.',
+  ja:'ひとりで「フィーバー」を遊ぶとき、最初の3マップは各マップを初めて選んだときに特別なアイテムがもらえます。再挑戦や再出撃では武器がランダムに変わります。',
+  ko:'혼자 아이템전을 할 때 위 세 맵을 각각 처음 선택하면 전용 아이템을 받아요. 다시 플레이하거나 부활하면 무기가 무작위로 바뀌어요.'
 }))I18N[lang].starterHelp=starterHelp;
 for(const [lang,fieldHelp] of Object.entries({
   zh:'地面插画可以穿过。看到金色虚线，绕开圈内的障碍。',
@@ -4969,6 +4969,26 @@ const ITEMS=[
 const IT={};ITEMS.forEach((d,i)=>{IT[d.id]=i;d.rgb=hexRgb(d.color);
   Object.defineProperty(d,'name',{get(){return t('item.'+d.id);}});Object.defineProperty(d,'desc',{get(){return t('item.'+d.id+'.d');}});});
 const ITEM_WSUM=ITEMS.reduce((a,d)=>a+d.w,0),WEAPON_IX=ITEMS.map((d,i)=>d.kind==='weapon'?i:-1).filter(i=>i>=0);
+/* Local to this play session. Rematches rebuild G but should not reset the rotation.
+   Draw without replacement and also avoid the weapon held at death when possible. */
+const triedKits=new Set(),spawnPool=[];
+let lastSpawnWeapon=-1;
+function openingWeapon(featured,held){
+  if(!spawnPool.length)spawnPool.push(...WEAPON_IX);
+  let t=featured;
+  if(t==null){
+    let choices=spawnPool.filter(i=>i!==lastSpawnWeapon&&i!==held);
+    if(!choices.length){
+      spawnPool.length=0;spawnPool.push(...WEAPON_IX);
+      choices=spawnPool.filter(i=>i!==lastSpawnWeapon&&i!==held);
+    }
+    t=choices[Math.floor(Math.random()*choices.length)];
+  }
+  const at=spawnPool.indexOf(t);
+  if(at>=0)spawnPool.splice(at,1);
+  lastSpawnWeapon=t;
+  return {t,n:featured==null?2:ITEMS[t].n};
+}
 function pickItemType(u,noMystery){let tot=noMystery?ITEM_WSUM-ITEMS[IT.mystery].w:ITEM_WSUM,x=u*tot;
   for(let i=0;i<ITEMS.length;i++){if(noMystery&&i===IT.mystery)continue;x-=ITEMS[i].w;if(x<0)return i;}return 0;}
 /* network flag bits for visible states */
@@ -5588,7 +5608,7 @@ class Snake{
     const gt=act(this,'giant',now)?2.3:1;this.gs+=(gt-this.gs)*(1-Math.exp(-dt*(gt>this.gs?9:5)));if(Math.abs(this.gs-gt)<0.004)this.gs=gt;
     const r0=radiusOf(this.mass);this.r=r0*this.gs;
     const frozen=act(this,'frozen',now),stun=act(this,'stun',now),shock=act(this,'shock',now),turbo=act(this,'turbo',now),chill=this.chill;
-    this.boosting=!frozen&&!stun&&(!act(this,'venomLock',now)||guarded(this,now))&&(turbo||(this.boost&&!chill&&(this.free||this.mass>MIN_BOOST)));
+    this.boosting=!frozen&&!stun&&!chill&&(!act(this,'venomLock',now)||guarded(this,now))&&(turbo||(this.boost&&(this.free||this.mass>MIN_BOOST)));
     if(this.bf.surf||this.surfCharge)stepSurf(this,dt,now);
     /* a little extra steering while boosting so fast turns don't swing too wide */
     let turn=turnRate(r0)*dt*(M.turn||1)*(this.boosting?1.15:1)*(sand?1.78:1);
@@ -5815,8 +5835,8 @@ function addDrop(x,y,v,c,now,crumb=false,by=''){const ox=x-G.zx,oy=y-G.zy,d=Math
     if(k==null){if(crumb)return;k=G.drops.keys().next().value;}G.drops.delete(k);}
   do{G.dropSeq=(G.dropSeq+1)%4096;}while(G.drops.has(G.dropSeq));
   const o={id:G.dropSeq,x,y,v:clamp(Math.round(v),1,35),c:clamp(c|0,0,63),born:now,crumb,ph:G.dropSeq*1.7};
-  /* a boost trail or heart-revive spill is food for everyone else; the snake that left a boost crumb (worth 2) may eat it
-     back after OWN_CRUMB_MS for OWN_CRUMB_SHARE of it, never its revive spill */
+  /* Only a boost crumb can be reclaimed by its owner after OWN_CRUMB_MS.
+     Damage and heart spills must never feed the snake that shed them. */
   if(by)o.by=by;G.drops.set(G.dropSeq,o);}
 /* colour index for drops: 0..9 food palette, 10+ skin index */
 const GOLD_RGB=[1,0.8,0.18];
@@ -5824,18 +5844,18 @@ function dropRgb(c){return c===GOLD_C?GOLD_RGB:c<10?FOOD_RGB[c]:skinMain(SKINS[(
 /* a corpse is the colour of its skin; codes 10 to 62 name a skin, newer skins use the nearest food colour, 63 is gold */
 function dropColor(skin){skin|=0;if(skin>=0&&skin<53)return 10+skin;const m=skinMain(SKINS[skin]||SKINS[0]);let best=0,bd=Infinity;
   for(let i=0;i<FOOD_RGB.length;i++){const c=FOOD_RGB[i],d=(c[0]-m[0])**2+(c[1]-m[1])**2+(c[2]-m[2])**2;if(d<bd){bd=d;best=i;}}return best;}
-function spawnDeathDrops(P,mass,skin,now,by='',revive=false){const n2=P.length>>1;if(!n2||mass<1)return;
-  if(n2===1&&mass<=2){addDrop(P[0],P[1],mass,dropColor(skin),now,!revive,by);return;}
+function spawnDeathDrops(P,mass,skin,now,by='',spill=false){const n2=P.length>>1;if(!n2||mass<1)return;
+  if(n2===1&&mass<=2){addDrop(P[0],P[1],mass,dropColor(skin),now,!spill,by);return;}
   const cnt=clamp(Math.round(mass/5),3,45),v=clamp(Math.round(mass*0.75/cnt),1,35),c=dropColor(skin);
   if(n2===1){for(let k=0;k<cnt;k++)addDrop(P[0]+(Math.random()-.5)*30,P[1]+(Math.random()-.5)*30,v,c,now,false,by);return;}
   const cum=[0];let total=0;for(let i=1;i<n2;i++){total+=Math.hypot(P[i*2]-P[i*2-2],P[i*2+1]-P[i*2-1]);cum.push(total);}
   let j=0;for(let k=0;k<cnt;k++){const s=total*(k+0.5)/cnt;while(j<n2-2&&cum[j+1]<s)j++;
     const seg=(cum[j+1]-cum[j])||1,t=clamp((s-cum[j])/seg,0,1);
     addDrop(P[j*2]+(P[j*2+2]-P[j*2])*t+(Math.random()-.5)*16,P[j*2+1]+(P[j*2+3]-P[j*2+1])*t+(Math.random()-.5)*16,v,c,now,false,by);}}
-/* Guest drop origin: 0 public, 1 boost trail, 2 heart revive (even a single tiny orb). */
-function lineDrops(pts,mass,skin,now,own,revive=false){if(mass<1||pts.length<2)return;
-  if(G.auth)spawnDeathDrops(pts,mass,skin,now,own||'',revive);
-  else G.outDl.push({seq:++G.dlSeq,t:now,m:Math.round(mass),p:encPts(subsample(pts,36)),o:own?(revive?2:1):0});}
+/* Guest drop origin: 0 public, 1 boost trail, 2 damage or heart spill (even a single tiny orb). */
+function lineDrops(pts,mass,skin,now,own,spill=false){if(mass<1||pts.length<2)return;
+  if(G.auth)spawnDeathDrops(pts,mass,skin,now,own||'',spill);
+  else G.outDl.push({seq:++G.dlSeq,t:now,m:Math.round(mass),p:encPts(subsample(pts,36)),o:own?(spill?2:1):0});}
 
 function ownedList(){const o=[];if(G.round.over)return o;if(G.me&&G.me.alive)o.push(G.me);if(G.auth)for(const b of G.bots)if(b.alive)o.push(b);for(const c of G.clones)if(c.alive)o.push(c);return o;}
 function gather(){all.length=0;if(G.me&&G.me.alive)all.push(G.me);if(G.auth)for(const b of G.bots)if(b.alive)all.push(b);
@@ -6072,7 +6092,7 @@ function escSpawn(now){const P=escPoints(),E=G.esc,run=escSideKey(myKey)==='r',d
   return {x:p.x,y:p.y,a:prey?Math.atan2(prey.y-p.y,prey.x-p.x):Math.atan2(P.sy-p.y,P.sx-p.x),run};}
 /* a runner starts with three lives (two hearts) and a weapon; alone, the 3 minutes and the hunters' head start begin when the
    runner first appears (not while the how-to card is open). A chaser starts with a weapon, a little faster, waiting for the go */
-function escMeReady(me,es,now){const E=G.esc;me.weapon={t:WEAPON_IX[(Math.random()*WEAPON_IX.length)|0],n:2};
+function escMeReady(me,es,now){const E=G.esc;
   if(es.run){me.hearts=ESC_LIVES-1;E.spawned=true;E.seen.add(myKey);
     if(G.mode==='quick'&&!E.ran){E.ran=true;G.round.end=now+ESC_ROUND;E.t0=now;E.go=now+ESC_HEAD;
       for(const b of G.bots)if(b.hunter){if(b.alive)b.hold=E.go;else if(Number.isFinite(b.respawnAt))b.respawnAt=now+((parseInt(b.key.slice(1),10)|0)-ESC_AMB-ESC_HUNT0+1)*ESC_HUNT_EVERY;}
@@ -6312,7 +6332,7 @@ function eat(s,now){if(s.kind==='c'||(!G.auth&&G.worldReady===false))return;cons
     const dv=d.v*(own?OWN_CRUMB_SHARE:mult);
     if(G.auth)G.drops.delete(d.id);
     else{if(pendDrop.has(d.id))continue;pendDrop.set(d.id,now);if(d.c===GOLD_C){queuePrize(s,d);continue;}
-      myEats.push({k:'d'+d.id.toString(36),life:s.life,value:dv,seen:d.seen});}
+      myEats.push({k:'d'+d.id.toString(36),life:s.life,value:dv,seen:d.seen,drop:d});}
     if(d.c===GOLD_C){s.mass+=1;gainGold(s,d.v);s.lastEat=now;if(s===G.me)sfx('coin');slurp(d.x,d.y,GOLD_RGB,s,now,7,mag);continue;}
     s.mass+=dv*GROWTH_RATE;gainScore(s,dv);s.lastEat=now;if(s===G.me){sfx('eat');if(G.tut)G.tut.eats++;if(G.auth)missionAdd('eat',1);}slurp(d.x,d.y,dropRgb(d.c),s,now,4+Math.sqrt(d.v)*2.6,mag);}
   /* in the gentle first match the power-ups are all the new player's */
@@ -6434,7 +6454,8 @@ function aimAssist(s,spd,range,cone){let best=null,bs=Infinity;
     const dx=o.x-s.x,dy=o.y-s.y,d=Math.hypot(dx,dy);if(d>range||d<1)continue;const off=Math.abs(angDiff(s.angle,Math.atan2(dy,dx)));if(off>cone)continue;
     const sc=d*(1+off*2.5);if(sc<bs){bs=sc;best=o;}}
   if(!best)return s.angle;
-  const v=(best.fl&F.turbo?TURBO_SPEED:best.fl&F.boost?BOOST_SPEED:BASE_SPEED)*(best.fl&F.frozen?0.5:best.fl&(F.stun|F.chill)?0.6:1),vx=Math.cos(best.angle)*v,vy=Math.sin(best.angle)*v;
+  const speed=best.fl&F.boost?(best.fl&F.turbo?TURBO_SPEED:BOOST_SPEED):BASE_SPEED;
+  const v=speed*(best.fl&F.frozen?0.5:best.fl&F.stun?0.6:1)*(best.fl&F.chill?FROST_SLOW:1),vx=Math.cos(best.angle)*v,vy=Math.sin(best.angle)*v;
   let tx=best.x,ty=best.y;for(let k=0;k<2;k++){const tt=Math.hypot(tx-s.x,ty-s.y)/spd;tx=best.x+vx*tt;ty=best.y+vy*tt;}
   return s.angle+clamp(angDiff(s.angle,Math.atan2(ty-s.y,tx-s.x)),-cone,cone);}
 function shotHeading(s,kind,offset=0){
@@ -6499,7 +6520,7 @@ function holeCore(s,now,dt){for(const h of G.holes){if(now>=h.t1||now<h.t0||h.ow
     if(guarded(s,now))return false;
     if(s===G.me&&now-(s.holeHurtT||0)>2500){s.holeHurtT=now;uiHurt('h',h.name,1);}
     const lost=s.mass*HOLE_DRAIN*dt;s.mass-=lost;s.holeAcc+=lost;
-    if(s.holeAcc>=Math.max(5,s.mass*0.03)){const a=Math.random()*TAU,rr=HOLE_CORE+50;lineDrops([h.x+Math.cos(a)*rr,h.y+Math.sin(a)*rr,h.x+Math.cos(a+0.7)*rr,h.y+Math.sin(a+0.7)*rr],s.holeAcc,s.skin,now,'');s.holeAcc=0;}
+    if(s.holeAcc>=Math.max(5,s.mass*0.03)){const a=Math.random()*TAU,rr=HOLE_CORE+50;lineDrops([h.x+Math.cos(a)*rr,h.y+Math.sin(a)*rr,h.x+Math.cos(a+0.7)*rr,h.y+Math.sin(a+0.7)*rr],s.holeAcc,s.skin,now,s.key,true);s.holeAcc=0;}
     if(s.mass<9){if(s===G.me)G.deathCause='wh';fatal(s,h.owner,h.name,now);return !s.alive;}
     return false;}
   return false;}
@@ -6580,14 +6601,14 @@ function applyHit(s,kind,frac,atkOwner,atkName,now,x,y){if(G.round.over||!s.aliv
     default:return;}
   impactFx(x,y,kind);
   if(s.kind==='c'&&kind!=='f'){killOwned(s,atkOwner,atkName,now);return;}
-  if(keep<1){if(s.mass*keep<9){if(s===G.me)G.deathCause='w'+kind;fatal(s,atkOwner,atkName,now);return;}cutTail(s,keep,now,false);}
+  if(keep<1){if(s.mass*keep<9){if(s===G.me)G.deathCause='w'+kind;fatal(s,atkOwner,atkName,now);return;}cutTail(s,keep,now);}
   if(s===G.me)uiHurt(kind,atkName,keep);}
-function cutTail(s,keep,now,noDrops,own){const n=s.body.length>>1,lost=s.mass*(1-keep);
+function cutTail(s,keep,now){const n=s.body.length>>1,lost=s.mass*(1-keep);
   const from=Math.max(1,Math.floor((n-1)*keep)),pts=n>1?s.body.slice(from*2):[s.x,s.y];
-  s.mass*=keep;s.trim();s.buildBody();if(!noDrops)lineDrops(pts,lost,s.skin,now,own?s.key:'',!!own);}
+  s.mass*=keep;s.trim();s.buildBody();lineDrops(pts,lost,s.skin,now,s.key,true);}
 function fatal(s,killerOwner,killerName,now){
   if(G.round.over||!s.alive)return false;
-  if(s.hearts>0&&!eliminationPhase(now)){s.hearts--;s.invulnT=now+2500;cutTail(s,0.8,now,false,true);
+  if(s.hearts>0&&!eliminationPhase(now)){s.hearts--;s.invulnT=now+2500;cutTail(s,0.8,now);
     vfx('ring',{x:s.x,y:s.y,col:[1,0.3,0.42],r0:20,r1:200,dur:600});burst(s.x,s.y,20,26,[1,0.35,0.45],260,700,12,1);
     pushFx(['H',Math.round(s.x),Math.round(s.y)],now);if(s===G.me){toast(t('revive'));sfx('revive');}return false;}
   killOwned(s,killerOwner,killerName,now);return true;}
@@ -6653,7 +6674,7 @@ function stepOwned(dt,now){
     eat(s,now);
     /* venom: length keeps dripping away as orbs (a shield stops it, and it never kills) */
     if(act(s,'poison',now)&&s.mass>POISON_FLOOR&&!guarded(s,now)){const lost=Math.min(s.mass-POISON_FLOOR,s.mass*POISON_RATE*dt);s.mass-=lost;s.poisonAcc+=lost;
-      if(s.poisonAcc>=Math.max(4,s.mass*0.02)){const b=s.body,n=b.length>>1;lineDrops(b.slice(Math.max(0,n-6)*2),s.poisonAcc,s.skin,now,'');s.poisonAcc=0;}}
+      if(s.poisonAcc>=Math.max(4,s.mass*0.02)){const b=s.body,n=b.length>>1;lineDrops(b.slice(Math.max(0,n-6)*2),s.poisonAcc,s.skin,now,s.key,true);s.poisonAcc=0;}}
     if(G.holes&&G.holes.length&&holeCore(s,now,dt))continue;
     const env=envCheck(s,now,dt);
     if(env){const why=env.o?'#'+env.o.type:(env.lava?'#lava':(env.zone?'#zone':''));if(s===G.me)G.deathCause=why||'#edge';
@@ -7183,8 +7204,9 @@ function acceptPrizes(pr,now){
   const result=pr.ack.find(a=>Array.isArray(a)&&a[0]===myId&&a[1]===b.wire[0]);
   if(!result||!Number.isInteger(result[2])||result[2]<0||result[2]>=2**b.items.length)return;
   s.prizes.shift();
-  for(let i=0;i<b.items.length;i++)if(result[2]&(1<<i)){
+  for(let i=0;i<b.items.length;i++){
     const o=b.items[i];
+    if(!(result[2]&(1<<i))){o.retryAfter=pr.t??G.lastWorldT;continue;}
     if(o.t!==undefined)grantItem(s,o.t,now,o.x,o.y);
     else{s.mass+=1;gainGold(s,o.v);s.lastEat=now;sfx('coin');slurp(o.x,o.y,GOLD_RGB,s,now,7,act(s,'magnet',now));}
   }
@@ -7241,6 +7263,7 @@ function settleEats(pr){
   for(let i=0;i<b.claims.length;i++){
     const c=b.claims[i];
     if(Math.floor(ack[2]/2**i)%2){count++;continue;}
+    (c.drop||c).retryAfter=pr.t??G.lastWorldT;
     undo+=c.value;
     if(s&&s.alive&&c.life===s.life)undoMass+=c.value;
   }
@@ -7270,20 +7293,26 @@ function applyWorld(pr,now){if(G.mode!=='guest'||(pr.ri|0)<G.round.id)return;
   const sd=Number(pr.sd),mp=pr.mp|0;
   if(Number.isFinite(sd)&&mp>=0&&mp<MAPS.length)adoptWorld(mp,sd>>>0,now);
   if(typeof pr.fg==='string'&&pr.fg.length===FG_LEN){const fg=pr.fg;for(let i=0;i<FOOD_SLOTS;i++){const c=fg.charCodeAt((i/3)|0),v=c<128?B64I[c]:-1;if(v<0)continue;const g=(v>>((i%3)*2))&3;
-      if(foodGen[i]!==g){setFood(i,g,now);pendFood.delete(i);}}G.worldReady=true;G.worldRound=G.round.id;G.lastWorldT=Number(pr.t);}
+      if(foodGen[i]!==g){setFood(i,g,now);pendFood.delete(i);}}
+    /* Rejected or abandoned requests become eligible only on fresh host evidence.
+       Their marker belongs to the original object, never a later reuse of its ID. */
+    for(const [slot,c] of pendFood)if(c.retryAfter<pr.t)pendFood.delete(slot);
+    G.worldReady=true;G.worldRound=G.round.id;G.lastWorldT=Number(pr.t);}
   if(typeof pr.d==='string'){const s=pr.d,seen=new Set(),pn=pr.pn|0,pg=pr.pg|0,paged=pn>1&&pn<=8&&pg>=0&&pg<pn,own=new Map();
     if(typeof pr.ow==='string'&&Array.isArray(pr.pk)){const pk=pr.pk.slice(0,8).map(safeKey);
       for(let i=0;i+3<=pr.ow.length&&i<MAX_DROPS*3;i+=3){const id=d64(pr.ow,i,2),tag=B64I[pr.ow.charCodeAt(i+2)],by=pk[tag&7];if(Number.isFinite(id)&&tag>=0&&tag<16&&by)own.set(id,{by,crumb:!!(tag&8)});}}
     for(let i=0;i+8<=s.length&&i<MAX_DROPS*8;i+=8){const id=d64(s,i,2),x=d64(s,i+2,2)*PQ-R,y=d64(s,i+4,2)*PQ-R,v=d64(s,i+6,1),c=d64(s,i+7,1);
       if(![id,x,y,v,c].every(Number.isFinite))continue;seen.add(id);
       const old=G.drops.get(id),mark=own.get(id),by=mark?mark.by:'',crumb=!!(mark&&mark.crumb);
-      if(!old||old.x!==x||old.y!==y||old.v!==v||old.c!==c||(old.by||'')!==by||!!old.crumb!==crumb){if(old)pendDrop.delete(id);const o={id,x,y,v:clamp(v,1,35),c,born:now,seen:Number(pr.t),crumb,ph:id*1.7};if(by)o.by=by;G.drops.set(id,o);}}
+      if(!old||old.x!==x||old.y!==y||old.v!==v||old.c!==c||(old.by||'')!==by||!!old.crumb!==crumb){if(old)pendDrop.delete(id);const o={id,x,y,v:clamp(v,1,35),c,born:now,seen:Number(pr.t),crumb,ph:id*1.7};if(by)o.by=by;G.drops.set(id,o);}
+      else if(old.retryAfter<pr.t){old.retryAfter=undefined;old.seen=Number(pr.t);pendDrop.delete(id);}}
     /* a page only speaks for the orbs whose id falls on that page */
     for(const id of G.drops.keys())if((!paged||id%pn===pg)&&!seen.has(id)){G.drops.delete(id);pendDrop.delete(id);}}
   if(typeof pr.it==='string'){const s=pr.it,seen=new Set();
     for(let i=0;i+7<=s.length&&i<MAX_ITEMS*2*7;i+=7){const id=d64(s,i,2),x=d64(s,i+2,2)*PQ-R,y=d64(s,i+4,2)*PQ-R,t=d64(s,i+6,1);
       if(![id,x,y,t].every(Number.isFinite)||t<0||t>=ITEMS.length)continue;seen.add(id);const old=G.items.get(id);
-      if(!old||old.x!==x||old.y!==y||old.t!==t){if(old)pendItem.delete(id);G.items.set(id,{id,x,y,t,born:now,seen:Number(pr.t)});}}
+      if(!old||old.x!==x||old.y!==y||old.t!==t){if(old)pendItem.delete(id);G.items.set(id,{id,x,y,t,born:now,seen:Number(pr.t)});}
+      else if(old.retryAfter<pr.t){old.retryAfter=undefined;old.seen=Number(pr.t);pendItem.delete(id);}}
     for(const id of G.items.keys())if(!seen.has(id)){G.items.delete(id);pendItem.delete(id);}}resumeGuestRound(now);}
 
 function onRoomPeers(ch){const now=performance.now();
@@ -10202,7 +10231,7 @@ function markMap(){
   }
   mapTip.textContent=prof.map<0?t('randomTip'):MAPS[prof.map].tip;
   const kit=MAPS[prof.map]?.starter,tag=$('#mapKit');
-  tag.hidden=!kit||prof.rule!=='frenzy'||mapOrigin?.id==='mapRow2';
+  tag.hidden=!kit||triedKits.has(prof.map)||prof.rule!=='frenzy'||mapOrigin?.id==='mapRow2';
   if(!tag.hidden){const im=document.createElement('img');im.alt='';im.src=BADGE[IT[kit]];tag.replaceChildren(im,t('item.'+kit));}
   paintMapRows();
 }
@@ -10733,17 +10762,19 @@ function spawnMe(now,mass0){if(!canRespawn(now,true)){boostBtn.hidden=true;fireB
     }
     face=best;
   }
-  /* Give the solo player a chance to try the map's item on the opening life only.
-     The shell needs enough length for a full 0.8 s charge. No bonus on revive or in rooms. */
-  const starter=G.mode==='solo'&&G.rule==='frenzy'&&!mass0&&prof.map===G.map?MAPS[G.map].starter:null;
+  /* A selected Frenzy arena showcases its kit once. Never on revive or in rooms. */
+  const held=G.me?.weapon?.t;
+  if(G.me?.prizes)for(const b of G.me.prizes)for(const o of b.items)o.retryAfter=G.lastWorldT;
+  const starter=G.mode==='solo'&&G.rule==='frenzy'&&!mass0&&prof.map===G.map&&!triedKits.has(G.map)?MAPS[G.map].starter:null;
   const startMass=starter==='surf'?MIN_BOOST+Math.ceil(BOOST_COST*SURF.charge)+2:10;
   G.me=new Snake({key:myKey,name:prof.name,skin:prof.skin,accessory:prof.accessory,trail:TRAIL_ID[prof.trail]|0,kind:'p',owner:myKey,x:p.x,y:p.y,angle:face,mass:mass0||startMass,life});
-  if(G.rule==='crown')G.me.weapon={t:WEAPON_IX[(Math.random()*WEAPON_IX.length)|0],n:2};
-  if(G.rule==='frenzy'&&G.mode!=='tut'){
-    if(starter&&starter!=='surf')G.me.weapon={t:IT[starter],n:ITEMS[IT[starter]].n};
-    else G.me.weapon={t:WEAPON_IX[(Math.random()*WEAPON_IX.length)|0],n:2};
+  if(es||G.rule==='crown'||(G.rule==='frenzy'&&G.mode!=='tut')){
+    G.me.weapon=openingWeapon(starter&&starter!=='surf'?IT[starter]:null,held);
+  }
+  if(starter){
+    triedKits.add(G.map);
     if(starter==='surf')G.me.bf.surf=now+ITEMS[IT.surf].dur;
-    if(starter)uiPickup(IT[starter]);
+    uiPickup(IT[starter]);
   }
   if(es)escMeReady(G.me,es,now);
   if(G.rule==='duel'&&G.auth&&G.bots.some(b=>b.alive))G.round.peak=2;
@@ -11795,7 +11826,7 @@ paintCloud();
 /* ================= anonymous play statistics =================
    Only sent when the page has an account server, and players can turn it off in the account sheet.
    A random device id (not the account token), a session id, and small events like "match started" or "died to lava". */
-const GAME_VER='32';
+const GAME_VER='33';
 const PLATFORM=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''))?'ios':/Android/.test(navigator.userAgent)?'android':'desktop';
 const STATS=(()=>{let dev=store.get('ssld-dev','');if(typeof dev!=='string'||!/^[a-z0-9]{12,24}$/.test(dev)){dev=(Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10)).replace(/[^a-z0-9]/g,'').slice(0,16).padEnd(12,'0');store.set('ssld-dev',dev);}
   return {dev,sid:(Math.random().toString(36).slice(2,12)+'000000').slice(0,10),q:[],on:CLOUD&&store.get('ssld-stats',true)!==false,perf:null};})();
