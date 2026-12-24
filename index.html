@@ -1470,7 +1470,7 @@ Object.assign(I18N.en,{
   'item.shield':'Shield','item.shield.d':"Blocks collisions and attacks for 12 s. Does not protect against the closing ring",
   'item.turbo':'Turbo','item.turbo.d':"A 12 s super sprint that costs no length",
   'item.magnet':'Magnet','item.magnet.d':"Pulls in every energy orb nearby for 20 s",
-  'item.heart':'Heart','item.heart.d':'+1 life, hold up to 3. Revives you before the ring closes; disabled during elimination',
+  'item.heart':'Heart','item.heart.d':'+1 life, up to 3. Revive in place with a different random weapon. Disabled during elimination.',
   'item.grow':'Feast','item.grow.d':"Energy you eat counts triple for 24 s",
   'item.ghost':'Ghost','item.ghost.d':"14 s of near-invisibility. Lightning can't lock on to you",
   'item.mystery':'Mystery Box','item.mystery.d':'Turns into a random power-up',
@@ -1504,7 +1504,7 @@ Object.assign(I18N.zh,{
   'item.shield':'护盾','item.shield.d':"12 秒内抵挡碰撞和攻击，但不能抵挡缩圈",
   'item.turbo':'疾风','item.turbo.d':"12 秒超速冲刺，不掉长度",
   'item.magnet':'磁铁','item.magnet.d':"20 秒内把周围的能量球全吸过来",
-  'item.heart':'爱心','item.heart.d':'生命 +1，最多存 3 颗。缩圈前死亡可原地复活，淘汰阶段失效',
+  'item.heart':'爱心','item.heart.d':'生命 +1，最多存 3 颗。原地复活时随机换一把不同的武器。淘汰阶段失效。',
   'item.grow':'暴食','item.grow.d':"24 秒内吃到的能量变成 3 倍",
   'item.ghost':'隐身','item.ghost.d':"14 秒对手几乎看不见你，雷电也锁不到你",
   'item.mystery':'盲盒','item.mystery.d':'打开随机变成任意一个道具',
@@ -2144,7 +2144,7 @@ es:{
   "item.magnet":"Imán",
   "item.magnet.d":"Atrae todos los orbes de energía cercanos durante 20 s",
   "item.heart":"Corazón",
-  "item.heart.d":"+1 vida, hasta 3 a la vez. Te revive antes de que se cierre el círculo; no funciona durante la eliminación",
+  "item.heart.d":"+1 vida, hasta 3. Revives en el sitio con otra arma al azar. No funciona durante la eliminación.",
   "item.grow":"Festín",
   "item.grow.d":"La energía que comes cuenta triple durante 24 s",
   "item.ghost":"Fantasma",
@@ -2921,7 +2921,7 @@ pt:{
   "item.magnet":"Ímã",
   "item.magnet.d":"Puxa todos os orbes de energia por perto por 20 s",
   "item.heart":"Coração",
-  "item.heart.d":"+1 vida, guarda até 3. Revive você enquanto o círculo não fecha; desativado na eliminação",
+  "item.heart.d":"+1 vida, até 3. Você revive no mesmo lugar com outra arma aleatória. Não funciona na eliminação.",
   "item.grow":"Comilança",
   "item.grow.d":"A energia que você come vale o triplo por 24 s",
   "item.ghost":"Fantasma",
@@ -3698,7 +3698,7 @@ ja:{
   "item.magnet":"マグネット",
   "item.magnet.d":"20秒間、近くのエネルギー玉をすべて引き寄せる",
   "item.heart":"ハート",
-  "item.heart.d":"ライフ+1、最大3つまで持てる。リング縮小前ならその場で復活。脱落戦では無効",
+  "item.heart.d":"ライフ+1、最大3つ。その場で復活し、別の武器にランダムで切り替わる。脱落戦では無効。",
   "item.grow":"大食い",
   "item.grow.d":"24秒間、食べたエネルギーが3倍になる",
   "item.ghost":"ゴースト",
@@ -4475,7 +4475,7 @@ ko:{
   "item.magnet":"자석",
   "item.magnet.d":"20초 동안 주변 에너지 구슬을 모두 끌어당겨요",
   "item.heart":"하트",
-  "item.heart.d":"목숨 +1, 최대 3개까지 보관. 자기장이 좁혀 오기 전에는 그 자리에서 부활시켜 주고, 탈락전에서는 효과가 없어요",
+  "item.heart.d":"목숨 +1, 최대 3개. 제자리에서 부활하면 다른 무기로 무작위 교체돼요. 탈락전에서는 효과가 없어요.",
   "item.grow":"폭식",
   "item.grow.d":"24초 동안 먹는 에너지가 3배로 계산돼요",
   "item.ghost":"유령",
@@ -6610,7 +6610,16 @@ function fatal(s,killerOwner,killerName,now){
   if(G.round.over||!s.alive)return false;
   if(s.hearts>0&&!eliminationPhase(now)){s.hearts--;s.invulnT=now+2500;cutTail(s,0.8,now);
     vfx('ring',{x:s.x,y:s.y,col:[1,0.3,0.42],r0:20,r1:200,dur:600});burst(s.x,s.y,20,26,[1,0.35,0.45],260,700,12,1);
-    pushFx(['H',Math.round(s.x),Math.round(s.y)],now);if(s===G.me){toast(t('revive'));sfx('revive');}return false;}
+    pushFx(['H',Math.round(s.x),Math.round(s.y)],now);
+    if(s===G.me){
+      // Each phone draws only for its own player, using the current slot even after a pickup.
+      s.weapon=openingWeapon(null,s.weapon?.t);
+      s.fireT=now;
+      updateFire();
+      toast(t('revive'),t('gotWeapon',{n:ITEMS[s.weapon.t].name})+' ×'+s.weapon.n);
+      sfx('revive');
+    }
+    return false;}
   killOwned(s,killerOwner,killerName,now);return true;}
 function killOwned(s,killerOwner,killerName,now){if(G.round.over||!s.alive)return;s.alive=false;const col=skinMain(SKINS[s.skin]);
   burst(s.x,s.y,s.r,s.kind==='c'?18:34,col,300,800,14,1);vfx('ring',{x:s.x,y:s.y,col,r0:10,r1:140,dur:500});
@@ -11826,7 +11835,7 @@ paintCloud();
 /* ================= anonymous play statistics =================
    Only sent when the page has an account server, and players can turn it off in the account sheet.
    A random device id (not the account token), a session id, and small events like "match started" or "died to lava". */
-const GAME_VER='33';
+const GAME_VER='34';
 const PLATFORM=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''))?'ios':/Android/.test(navigator.userAgent)?'android':'desktop';
 const STATS=(()=>{let dev=store.get('ssld-dev','');if(typeof dev!=='string'||!/^[a-z0-9]{12,24}$/.test(dev)){dev=(Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10)).replace(/[^a-z0-9]/g,'').slice(0,16).padEnd(12,'0');store.set('ssld-dev',dev);}
   return {dev,sid:(Math.random().toString(36).slice(2,12)+'000000').slice(0,10),q:[],on:CLOUD&&store.get('ssld-stats',true)!==false,perf:null};})();
